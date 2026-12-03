@@ -1,0 +1,26 @@
+name: sdd-gate
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sdd-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Kiểm tra quy trình (dùng script của nhánh đích, PR không tự nới luật được)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SDD_BRANCH: ${{ github.head_ref }}
+        run: |
+          git show "$BASE_SHA:scripts/sdd-gate.py" > "$RUNNER_TEMP/sdd-gate.py"
+          python3 "$RUNNER_TEMP/sdd-gate.py" --base "$BASE_SHA"
+      - name: Kiểm tra template
+        run: bash scripts/template-smoke.sh .
+      - name: Lệnh xác minh đã approved
+        run: |
+          if [ -f scripts/ci-verify.sh ]; then bash scripts/ci-verify.sh; else echo "Chưa có ci-verify.sh (chưa có code)."; fi

@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+node_modules/
+dist/
+coverage/
+__pycache__/
+.claude/settings.local.json
+.sdd/updates/

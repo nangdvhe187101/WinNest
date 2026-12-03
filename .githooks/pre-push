@@ -1,0 +1,10 @@
+#!/bin/sh
+while read -r _ _ remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      # Chỉ cho phép lần push đầu tiên khi remote chưa có nhánh main.
+      case "$remote_sha" in
+        *[!0]*) echo "SDD GATE: BLOCKED - không push thẳng vào main, hãy mở Pull Request." >&2; exit 1 ;;
+      esac ;;
+  esac
+done
