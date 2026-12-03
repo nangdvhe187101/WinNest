@@ -1,6 +1,6 @@
-# PROJECT CONSTITUTION — Starter Template
+# PROJECT CONSTITUTION — WinNest
 
-# Version: 1.1.0 (LOCKED)
+# Version: 2.0.0 (LOCKED)
 # Status: APPROVED — Requires RFC Process to Modify
 # Owner: Tech Lead & Architecture Board (@arch-board)
 
@@ -37,8 +37,10 @@ Cấu trúc hệ thống và ranh giới module. Mọi ngoại lệ cần RFC `A
 ### ARCH-01: Clean Architecture Boundaries
 
 - **Rule**: Interface gọi usecase; usecase phụ thuộc domain và port; infra triển khai port; domain không phụ thuộc adapter hoặc third-party package.
-- **Forbidden**: `src/interface/` truy cập DB/repository/ORM trực tiếp.
-- **Rule**: HTTP/event adapter, persistence, cache, external client và validation implementation chỉ nằm ở layer được Architecture Profile + Plan đã `APPROVED` chỉ định.
+- **Rule**: Mỗi layer là một module biên dịch độc lập theo ngôn ngữ đã bind trong Architecture Profile. Domain không import module của Interface, Infrastructure hoặc Shared adapter.
+- **Forbidden**: Layer Interface truy cập trực tiếp persistence, repository, ORM, filesystem, process hoặc external client. Mọi truy cập đó đi qua port do Usecase khai báo và Infrastructure triển khai.
+- **Rule**: Transport, persistence, cache, process, filesystem, external client và validation implementation chỉ nằm ở layer được Architecture Profile + Plan đã `APPROVED` chỉ định. Feature không cần transport hoặc persistence thì không tạo adapter giả để đủ layer.
+- **Rule**: Với ngôn ngữ biên dịch thành module độc lập (ví dụ Swift Package Manager), mọi dependency giữa layer phải khai báo tường minh trong manifest và không được vi phạm chiều phụ thuộc ở rule đầu tiên.
 
 ### ARCH-02: Async and Reliability by Specification
 
@@ -54,13 +56,22 @@ Tiêu chuẩn code quality và bảo trì. Exception cần được nêu trong r
 
 ### ENG-01: Spec-to-Code Traceability
 
-- **Rule**: Function/method thực thi business rule trong `src/usecase/` phải có JSDoc trích requirement từ Spec:
+- **Rule**: Function, method hoặc kiểu thực thi business rule phải mang traceability tag tới requirement từ Spec, dùng doc comment chuẩn của ngôn ngữ đã bind:
+
+  ```swift
+  /// @ears .sdd/features/{slug}/SPEC.md#REQ-XXX
+  func launchProgram(...) async throws
+  ```
 
   ```typescript
   /**
    * @ears .sdd/features/{slug}/SPEC.md#REQ-XXX
    */
+  launchProgram(...)
   ```
+
+- **Rule**: Vị trí đặt business rule do Architecture Profile chỉ định layer Usecase; tên thư mục cụ thể không phải phần của rule này.
+- **Rule**: Khi lint/CI chọn được checker cho tag này, checker là evidence bắt buộc; khi chưa chọn được, review người là evidence và phải ghi rõ trong Action Record.
 
 ### ENG-02: Safe Error Contract
 
@@ -95,7 +106,7 @@ Trước khi báo hoàn thành task, Agent phải kiểm tra:
 1. [ ] Không có plaintext secret/key hoặc PII leak (`SEC-01`).
 2. [ ] Feature cần access control đã có identity, authorization ownership và unauthorized behavior trong Spec (`SEC-02`).
 3. [ ] Persistence/data change có retention, recovery, deletion policy và safety review phù hợp (`DATA-01`).
-4. [ ] Dependency direction khớp `ARCH-01`; interface không truy cập DB trực tiếp.
+4. [ ] Dependency direction khớp `ARCH-01`: layer Interface không truy cập trực tiếp persistence, repository, ORM, filesystem, process hoặc external client; domain không import module của Interface, Infrastructure hoặc Shared adapter; mọi truy cập đó đi qua port do Usecase khai báo.
 5. [ ] Async/reliability behavior khớp Spec và chỉ dùng broker/queue đã approved (`ARCH-02`).
 6. [ ] Business method có `@ears .sdd/features/{slug}/SPEC.md#REQ-XXX` (`ENG-01`).
 7. [ ] Error boundary không leak sensitive detail; HTTP mapping, nếu có, khớp `ENG-02`.
@@ -105,6 +116,13 @@ Trước khi báo hoàn thành task, Agent phải kiểm tra:
 ---
 
 ## Changelog
+
+### v2.0.0 (2026-12-04)
+
+- BREAKING: `ARCH-01` — bỏ path cứng `src/interface/` và giả định persistence/transport. Thay bằng rule language-neutral: module biên dịch độc lập, forbidden mở rộng (filesystem, process, external client), không tạo adapter giả khi feature không cần, khai báo tường minh dependency trong manifest SPM. Approved theo RFC-001.
+- BREAKING: `ENG-01` — bỏ JSDoc và `src/usecase/`. Thay bằng doc comment native của ngôn ngữ đã bind (`///` cho Swift, JSDoc cho TypeScript); vị trí layer do Architecture Profile xác định; checker tự động là evidence bắt buộc khi có, review người khi chưa có. Approved theo RFC-001.
+- Mục 4 AI Agent Self-Check Protocol: mở rộng từ "interface không truy cập DB trực tiếp" thành đúng tập forbidden của `ARCH-01` mới (persistence, repository, ORM, filesystem, process, external client; domain không import Interface/Infra/Shared). Approved theo RFC-001.
+- Tiêu đề đổi từ "Starter Template" thành "WinNest" để phản ánh binding đã chốt.
 
 ### v1.1.0 (2026-08-24)
 
