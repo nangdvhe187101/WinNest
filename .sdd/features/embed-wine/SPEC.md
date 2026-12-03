@@ -1,6 +1,6 @@
 # SPEC — embed-wine
 
-# Version: 1.0.0 (DRAFT)
+# Version: 1.1.0 (DRAFT)
 # Status: APPROVED & LOCKED
 # Feature: embed-wine
 # Depth: DETAILED
@@ -29,7 +29,9 @@ WinNest cung cấp môi trường chạy phần mềm Windows trên macOS mà kh
 
 ### REQ-001: Phát hiện macOS thấp hơn mức tối thiểu
 
-IF macOS của máy người dùng thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu, THEN WinNest SHALL chặn toàn bộ luồng cài đặt và khởi chạy, hiển thị thông báo nêu rõ phiên bản macOS tối thiểu cần có, và không tiến hành bước nào tiếp theo.
+IF macOS của máy người dùng thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu, và không có bản Wine nào đã cài còn dùng được (định nghĩa ở mục 5), THEN WinNest SHALL chặn toàn bộ luồng cài đặt và khởi chạy, hiển thị thông báo nêu rõ phiên bản macOS tối thiểu cần có, và không tiến hành bước nào tiếp theo, trừ việc tải lại một phiên bản đủ điều kiện tải lại theo REQ-024.
+
+> Phạm vi: máy chạy macOS thấp hơn phiên bản macOS tối thiểu của WinNest (do Architecture Profile chọn) không mở được WinNest vì macOS tự chặn, nên hành vi đó không thuộc WinNest. REQ-001 chỉ xảy ra trong WinNest khi bản Wine đang ghim yêu cầu macOS cao hơn phiên bản macOS tối thiểu của WinNest.
 
 ### REQ-002: Cảnh báo macOS chưa được nhóm thử
 
@@ -89,7 +91,7 @@ IF một thư viện phụ bị thiếu, THEN WinNest SHALL hiển thị cảnh 
 
 ### REQ-016: Tải một lần, dùng offline
 
-WHEN Wine runtime đã được cài thành công, WinNest SHALL khởi chạy Wine từ bản đã cài mà không cần kết nối mạng cho các lần tiếp theo. IF runtime đã cài bị hỏng theo REQ-020, THEN WinNest SHALL báo cho người dùng, cho phép tải lại runtime, và giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5).
+WHEN Wine runtime đã được cài thành công, WinNest SHALL khởi chạy Wine từ bản đã cài mà không cần kết nối mạng cho các lần tiếp theo. IF runtime đã cài bị hỏng theo REQ-020, THEN WinNest SHALL báo cho người dùng, cho phép tải lại runtime (theo REQ-024 khi macOS của máy thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu), và giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5).
 
 ### REQ-017: Khởi chạy phần mềm Windows qua Wine
 
@@ -101,7 +103,7 @@ WHEN WinNest khởi chạy phần mềm Windows qua Wine, WinNest SHALL ghi toà
 
 ### REQ-019: Giữ bản Wine cũ để rollback
 
-The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ khi có bản mới. WHERE có bản Wine cũ đang được giữ và còn dùng được, WinNest SHALL cho phép người dùng tự chọn chuyển về bản cũ đó. WHEN bản Wine đang dùng gặp lỗi (Wine không khởi động được theo REQ-017 hoặc REQ-020, hoặc runtime bị hỏng theo REQ-020) và có bản cũ dùng được, WinNest SHALL đề nghị người dùng quay về bản cũ và SHALL không tự rollback. IF rollback thất bại, THEN WinNest SHALL không chạy runtime lỗi, báo rõ lỗi cho người dùng, cho phép tải lại bản cũ, và không xóa dữ liệu người dùng (định nghĩa ở mục 5).
+The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ khi có bản mới. WHERE có bản Wine cũ đang được giữ và còn dùng được (định nghĩa ở mục 5), WinNest SHALL cho phép người dùng tự chọn chuyển về bản cũ đó. WHEN bản Wine đang dùng gặp lỗi (Wine không khởi động được theo REQ-017 hoặc REQ-020, hoặc runtime bị hỏng theo REQ-020) và có bản cũ dùng được, WinNest SHALL đề nghị người dùng quay về bản cũ và SHALL không tự rollback. IF rollback thất bại, THEN WinNest SHALL không chạy runtime lỗi, báo rõ lỗi cho người dùng, cho phép tải lại bản cũ (theo REQ-024 khi macOS của máy thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu), và không xóa dữ liệu người dùng (định nghĩa ở mục 5).
 
 ### REQ-020: Phát hiện runtime bị hỏng
 
@@ -126,6 +128,16 @@ WHEN cài đặt thành công, WinNest SHALL ghi thông tin toàn vẹn các fil
 IF cài đặt thất bại, THEN WinNest SHALL không đánh dấu runtime là sẵn sàng, xóa phần cài dở, báo lỗi kèm nguyên nhân, cho phép người dùng cài lại, giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5) và các runtime cũ đang chạy được, không tự cài lại, và không tính lần thất bại này vào giới hạn 3 lần thử tải.
 
 WHEN người dùng cài lại sau khi cài đặt thất bại, WinNest SHALL cài từ file tải về đã giữ lại mà không tải lại. IF file tải về đã giữ không còn khớp SHA-256, THEN WinNest SHALL xóa file đó và yêu cầu tải lại theo REQ-006.
+
+### REQ-023: Giữ chạy bản Wine đã cài khi bản ghim mới yêu cầu macOS cao hơn máy
+
+IF macOS của máy người dùng thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu, và đã có một bản Wine cài trước đó còn dùng được (định nghĩa ở mục 5), THEN WinNest SHALL tiếp tục dùng bản đã cài đó, SHALL không tải và không cài bản Wine đang ghim, và SHALL hiển thị thông báo nêu lý do, gồm phiên bản macOS hiện tại và phiên bản macOS mà bản Wine đang ghim yêu cầu.
+
+### REQ-024: Tải lại phiên bản Wine đã từng cài khi bản ghim yêu cầu macOS cao hơn máy
+
+WHEN người dùng chọn tải lại runtime theo REQ-016 hoặc tải lại bản cũ theo REQ-019 trong khi macOS của máy thấp hơn phiên bản tối thiểu mà bản Wine đang ghim yêu cầu, WinNest SHALL chỉ tải lại một phiên bản đủ điều kiện tải lại (định nghĩa ở mục 5), SHALL kiểm file tải về bằng SHA-256 đã ghim của chính phiên bản đó, SHALL áp dụng các quy tắc tải, thử lại và cài đặt hiện có (REQ-004 đến REQ-013, REQ-021, REQ-022) với giá trị đã ghim của chính phiên bản đó, và SHALL giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5).
+
+IF không có phiên bản nào đủ điều kiện tải lại, hoặc file của phiên bản đủ điều kiện không còn ở nguồn tải, hoặc phiên bản đó không có SHA-256 đã ghim, THEN WinNest SHALL không tải và không cài, và SHALL hiển thị thông báo nêu lý do và phiên bản macOS tối thiểu mà bản Wine đang ghim yêu cầu.
 
 ---
 
@@ -161,6 +173,7 @@ WHEN người dùng cài lại sau khi cài đặt thất bại, WinNest SHALL c
 - Địa chỉ tải
 - Phiên bản macOS tối thiểu và danh sách phiên bản nhóm đã thử
 - Danh sách thư viện bắt buộc và thư viện phụ (phân loại xác định khi thử thực tế)
+- Đã từng cài thành công trên máy này hay chưa (theo REQ-022); thông tin này giữ lại cả khi runtime của phiên bản đó bị hỏng hoặc bị xóa (dùng cho REQ-024)
 
 **DownloadSessionRecord** — trạng thái một lượt tải:
 - Byte đã nhận
@@ -174,7 +187,11 @@ WHEN người dùng cài lại sau khi cài đặt thất bại, WinNest SHALL c
 - Biến môi trường đã đặt (đã mask secret nếu có)
 - stdout + stderr của Wine
 
-**Dữ liệu người dùng** — phạm vi được bảo vệ trong REQ-016, REQ-019 và REQ-022:
+**Bản Wine đã cài còn dùng được** (dùng trong REQ-001, REQ-019, REQ-023): bản đã cài qua được kiểm tra toàn vẹn đầy đủ của REQ-020, và phiên bản macOS tối thiểu của chính bản đó không cao hơn macOS của máy.
+
+**Phiên bản đủ điều kiện tải lại** (dùng trong REQ-001, REQ-024): phiên bản Wine đã từng cài thành công trên máy này theo REQ-022, và phiên bản macOS tối thiểu của chính phiên bản đó không cao hơn macOS của máy.
+
+**Dữ liệu người dùng** — phạm vi được bảo vệ trong REQ-016, REQ-019, REQ-022 và REQ-024:
 - Mọi prefix/bottle, gồm phần mềm Windows đã cài và file người dùng tạo trong đó
 - Cấu hình của WinNest và cấu hình của từng app
 - Log
@@ -187,7 +204,10 @@ Runtime Wine và file tải về không phải dữ liệu người dùng; WinNe
 
 | Điều kiện | Hành vi | Thử lại tự động |
 | :--- | :--- | :--- |
-| macOS thấp hơn tối thiểu | Chặn, nêu phiên bản tối thiểu | Không |
+| macOS thấp hơn mức bản Wine ghim yêu cầu, không có bản cũ dùng được | Chặn, nêu phiên bản tối thiểu | Không (REQ-001) |
+| macOS thấp hơn mức bản Wine ghim yêu cầu, có bản cũ dùng được | Chạy bản cũ, không tải và không cài bản mới, báo lý do | Không (REQ-023) |
+| macOS thấp hơn mức bản Wine ghim yêu cầu, người dùng tải lại runtime hoặc bản cũ | Chỉ tải lại phiên bản đủ điều kiện tải lại, kiểm bằng SHA-256 đã ghim của phiên bản đó, giữ dữ liệu người dùng | Theo REQ-010, REQ-021 (REQ-024) |
+| Như trên nhưng không có phiên bản đủ điều kiện, file không còn ở nguồn tải hoặc không có SHA-256 ghim | Không tải, không cài; báo lý do và phiên bản macOS cần có | Không (REQ-024) |
 | Rosetta 2 thiếu — cài thất bại hoặc từ chối | Hướng dẫn thủ công, dừng | Không |
 | Dung lượng đĩa không đủ | Báo ngay, nêu số cụ thể | Không (REQ-012) |
 | File không tìm thấy trên server | Báo ngay | Không (REQ-012) |
@@ -216,7 +236,7 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 
 | ID | Tiêu chí | Điều kiện |
 | :--- | :--- | :--- |
-| AC-01 | macOS thấp hơn tối thiểu → chặn và nêu phiên bản tối thiểu | REQ-001 |
+| AC-01 | Bản Wine ghim yêu cầu macOS cao hơn macOS của máy (cấp phiên bản macOS giả qua port của Usecase), không có bản Wine cũ dùng được → chặn và nêu phiên bản tối thiểu | REQ-001 |
 | AC-02 | macOS đạt tối thiểu nhưng chưa thử → cảnh báo, người dùng quyết | REQ-002 |
 | AC-03 | Apple Silicon thiếu Rosetta → thử cài tự động; thất bại/từ chối → hướng dẫn thủ công | REQ-003 |
 | AC-04 | Dung lượng tải và dung lượng sau giải nén (giá trị ghim) hiển thị trước khi tải; thiếu chỗ → báo rõ, không tải | REQ-004, REQ-005 |
@@ -248,6 +268,13 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 | AC-30 | Cài đặt thất bại → runtime không được đánh dấu sẵn sàng, phần cài dở bị xóa, báo nguyên nhân; dữ liệu người dùng và runtime cũ còn nguyên; không tự cài lại; số lần thử tải không đổi | REQ-022 |
 | AC-31 | Cài lại sau thất bại dùng file đã giữ, không tải lại; file không còn khớp SHA-256 → xóa và yêu cầu tải lại | REQ-022 |
 | AC-32 | Cài đặt thành công → ghi thông tin toàn vẹn và xóa file tải về | REQ-022 |
+| AC-33 | Bản Wine ghim yêu cầu macOS cao hơn macOS của máy (macOS giả qua port của Usecase), có bản Wine cũ dùng được → chạy bản cũ, không tải và không cài bản mới, thông báo nêu macOS hiện tại và macOS bản mới yêu cầu | REQ-023 |
+| AC-34 | Bản Wine cũ không qua kiểm tra REQ-020, hoặc chính nó yêu cầu macOS cao hơn máy → không coi là dùng được, áp dụng REQ-001 | REQ-001, REQ-023 |
+| AC-35 | macOS giả thấp hơn mức bản Wine ghim yêu cầu, runtime hỏng hoặc rollback thất bại, có phiên bản đủ điều kiện tải lại → chỉ tải lại phiên bản đó, kiểm bằng SHA-256 đã ghim của phiên bản đó, dữ liệu người dùng không đổi | REQ-016, REQ-019, REQ-024 |
+| AC-36 | Như AC-35 nhưng file của phiên bản đó không còn ở nguồn tải, hoặc phiên bản đó không có SHA-256 ghim → không tải, không cài, thông báo nêu lý do và phiên bản macOS cần có | REQ-024 |
+| AC-37 | Phiên bản chưa từng cài thành công trên máy này, hoặc yêu cầu macOS cao hơn máy → không được chọn để tải lại; nếu không còn phiên bản nào khác thì xử lý như AC-36 | REQ-024 |
+
+> Kiểm thử AC-01, AC-33 đến AC-37: cấp phiên bản macOS giả cho WinNest qua port do Usecase khai báo; không cần máy hay máy ảo chạy macOS cũ.
 
 ---
 
@@ -271,7 +298,7 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 
 Các điểm chi tiết kỹ thuật dưới đây không đổi hành vi đã nêu trong SPEC; PLAN phải giải quyết và ghi evidence.
 
-- Tiêu chí "bản cũ dùng được" cho REQ-019 (ví dụ: bản cũ qua được kiểm tra toàn vẹn đầy đủ của REQ-020).
+- Quy trình phát hành phải giữ file và SHA-256 đã ghim của các phiên bản Wine cũ ở nguồn tải, để REQ-024 tải lại được.
 - Log nào người dùng được xem trong nhánh "kiểm tra nhanh lỗi, toàn vẹn đầy đủ đạt" của REQ-020: log của lần kiểm tra hay log phiên chạy theo REQ-018.
 - Phát hiện và dọn phần cài dở sau mất điện hoặc thoát đột ngột ở lần mở tiếp theo; cách cài đặt nguyên tử cho REQ-022.
 - Hành vi khi bản phát hành thiếu giá trị ghim (dung lượng, SHA-256): đây là lỗi quy trình release, cần chặn trước khi phát hành.
@@ -280,12 +307,16 @@ Các điểm chi tiết kỹ thuật dưới đây không đổi hành vi đã n
 - Nguồn file cho "cài lại thủ công" ở REQ-020: file tải về đã bị xóa sau khi cài thành công (REQ-022), nên cài lại cần tải lại và cần mạng; PLAN ghi rõ luồng này.
 - Xử lý khi cài đặt xong nhưng ghi thông tin toàn vẹn (REQ-022) thất bại; runtime khi đó không kiểm chứng được bằng REQ-020.
 - Xử lý khi không lưu được phần đã tải lúc hủy hoặc đóng app (REQ-009); mặc định an toàn là tải lại từ đầu theo REQ-008.
+- REQ-024: khi có nhiều phiên bản đủ điều kiện tải lại, chọn phiên bản nào (ví dụ: phiên bản mới nhất), hay để người dùng chọn.
+- REQ-024: chỉ coi là "file không còn ở nguồn tải" khi máy chủ báo không tìm thấy (REQ-012); lỗi mạng hoặc lỗi có thể tự hết vẫn đi theo REQ-010, REQ-011.
+- REQ-024: phiên bản cũ thiếu giá trị dung lượng đã ghim (REQ-004, REQ-005) là lỗi quy trình phát hành, giống ghi chú về giá trị ghim ở trên.
+- REQ-024: nơi lưu SHA-256, dung lượng, địa chỉ tải và phiên bản macOS tối thiểu của các phiên bản đã từng cài, để vẫn còn khi runtime bị hỏng hoặc bị xóa.
 
 ---
 
 ## Feature Lock
 
-- Locked scope: Tải, kiểm chứng và cài đặt Wine runtime lần đầu; phát hiện và xử lý lỗi môi trường (macOS, Rosetta, dung lượng, kết nối, thư viện); khởi chạy phần mềm Windows qua Wine; ghi log; giữ bản cũ để rollback.
+- Locked scope: Tải, kiểm chứng và cài đặt Wine runtime lần đầu; phát hiện và xử lý lỗi môi trường (macOS, Rosetta, dung lượng, kết nối, thư viện); giữ chạy bản Wine đã cài, hoặc tải lại phiên bản đã từng cài, khi bản ghim mới yêu cầu macOS cao hơn máy; khởi chạy phần mềm Windows qua Wine; ghi log; giữ bản cũ để rollback.
 - Deferred work: Tự build Wine; tạo app Mac riêng; quản lý bottle; D3DMetal; Mac Intel; phân loại thư viện bắt buộc/phụ chính xác; giá trị log rotation và ngưỡng dung lượng.
 - Change path: `/sdd-update --feature=embed-wine --artifact=spec --bump=<patch|minor|major> --reason="..."`
 - Lock boundary: Feature embed-wine only; this does not lock unrelated project work.
@@ -305,20 +336,42 @@ Các điểm chi tiết kỹ thuật dưới đây không đổi hành vi đã n
 
 ---
 
+## Changelog
+
+### v1.1.0 (2026-12-04) — DRAFT, chờ review
+
+- REQ-001: chỉ chặn khi không có bản Wine đã cài còn dùng được; thêm ghi chú phạm vi: REQ-001 chỉ xảy ra trong WinNest khi bản Wine ghim yêu cầu macOS cao hơn phiên bản macOS tối thiểu của WinNest (do Architecture Profile chọn).
+- Thêm REQ-023: có bản Wine cũ dùng được thì chạy bản cũ, không tải và không cài bản mới, báo lý do.
+- Thêm REQ-024 (xử lý W-10): khi macOS thấp hơn mức bản ghim yêu cầu, tải lại runtime (REQ-016) hoặc bản cũ (REQ-019) chỉ được dùng phiên bản đã từng cài thành công trên máy này và không yêu cầu macOS cao hơn máy, kiểm bằng SHA-256 ghim của phiên bản đó; không có file hoặc SHA-256 thì không cài và báo lý do. REQ-001, REQ-016, REQ-019 tham chiếu REQ-024.
+- Chuyển định nghĩa "còn dùng được" sang mục 5 và thêm định nghĩa "phiên bản đủ điều kiện tải lại" (W-11, W-12); bỏ ghi chú tương ứng ở mục 9; thêm ghi chú quy trình phát hành giữ file và SHA-256 bản cũ.
+- AC-01 kiểm thử bằng phiên bản macOS giả cấp qua port của Usecase; thêm AC-33 đến AC-37; cập nhật Data Model, Error Handling và Feature Lock.
+
+### v1.0.0 (2026-12-04)
+
+- Tạo SPEC; APPROVED & LOCKED bởi nang lúc 2026-12-04T02:47:45+07:00. Review đó mất hiệu lực khi có v1.1.0.
+
+## Change Impact Record
+- Changed intent, requirement, architecture, or task assumption: Architecture Profile đặt macOS tối thiểu của WinNest là 26.0 (vì `libvulkan` của bản Wine 11.21 yêu cầu 26.0), nên macOS tự chặn máy thấp hơn. REQ-001 được làm rõ phạm vi; thêm hành vi mới REQ-023 (giữ chạy bản cũ) và REQ-024 (tải lại phiên bản đã từng cài, theo quyết định W-10 của Human). Human chọn `minor` vì có hành vi mới và giữ version 1.1.0.
+- Feature Lock boundary affected: Locked scope thêm "giữ chạy bản Wine đã cài, hoặc tải lại phiên bản đã từng cài, khi bản ghim mới yêu cầu macOS cao hơn máy". Deferred work không đổi.
+- Material state-change classification: none về shared contract và quyền. Data Model nghiệp vụ thêm thông tin "đã từng cài thành công trên máy này" cho WineRuntimeRecord; chưa có cấu trúc lưu trữ nào được triển khai nên không cần migration.
+- Downstream artifacts invalidated: Review v1.0.0 của SPEC. Chưa có PLAN, TASKS, code, test hay shared contract nên không có gì khác bị ảnh hưởng.
+- Required trace, test, and sync actions: `/sdd-lint --feature=embed-wine`; `/sdd-sync --feature=embed-wine` (registry còn ghi APPROVED & LOCKED); `/sdd-trace` N/A vì chưa có PLAN, TASKS, code.
+- Review follow-up: Human review lại SPEC v1.1.0 bằng `/sdd-review --feature=embed-wine --artifact=spec ...`.
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/embed-wine/SPEC.md` v1.0.0 DRAFT (đã sửa REQ-012, REQ-013, REQ-016, REQ-018, REQ-019; thêm REQ-020, REQ-021 và định nghĩa dữ liệu người dùng; chốt nội dung kiểm tra nhanh và NFR-07; thêm đếm ngược và nút hủy cho REQ-021; xử lý lint L-01, L-02, W-01 đến W-08; thêm REQ-022 và mục 9; cập nhật Error Handling, Acceptance Criteria theo câu trả lời Human ngày 2026-12-04)
-- Recommendation: Review và approve SPEC này; sau approval chạy `/sdd-review --feature=embed-wine --artifact=spec --status=APPROVED --decision="..." --reviewer="..." --follow-up="/sdd-plan --feature=embed-wine"`. Lưu ý: PLAN bị block cho đến khi V5 (GitHub ETag/range) và phân loại thư viện được kiểm chứng (đều ghi trong Out of Scope).
-- Evidence: CONTEXT.md APPROVED; clarification câu A và B đã có câu trả lời Human; RFC-001 APPROVED; CONSTITUTION.md v2.0.0; 22 requirements EARS, 32 acceptance criteria, adversarial pass ghi 6 scenario.
-- Risks and assumptions: Giá trị log rotation và ngưỡng dung lượng deferred — sẽ điều chỉnh qua `/sdd-update`. Phân loại thư viện bắt buộc/phụ chưa xác định — PLAN không được tự phân loại. Chuỗi cung ứng Wine phụ thuộc quy trình verify của nhóm khi ghim bản. Hành vi giới hạn tần suất thực tế của GitHub Releases chưa kiểm chứng (V5).
-- Alternatives considered: Tách thành hai SPEC (tải vs. khởi chạy) — không chọn vì phạm vi vừa trong 300 dòng và hai phần có dependency chặt.
-- Required human decision: Approve SPEC hoặc REVISE với chỗ cần sửa.
+- Scope: `.sdd/features/embed-wine/SPEC.md` v1.1.0 DRAFT — sửa REQ-001, REQ-016, REQ-019; thêm REQ-023, REQ-024; sửa AC-01, thêm AC-33 đến AC-37; cập nhật Data Model, Error Handling, mục 9, Feature Lock, Changelog
+- Recommendation: Chạy `/sdd-lint --feature=embed-wine`, rồi review và approve SPEC v1.1.0 bằng `/sdd-review --feature=embed-wine --artifact=spec --status=APPROVED --decision="..." --reviewer="..." --follow-up="..."`.
+- Evidence: Quyết định Human ngày 2026-12-04 (câu trả lời /sdd-update: kiểm thử bằng macOS giả qua port; cho chạy bản cũ; dùng `minor`; không ghi cứng 26.0); `.sdd/architecture-profile.md` (deployment target 26.0, PENDING); `.sdd/reviews/verify-embed-wine-2026-12-04.md` mục 5 (`libvulkan` minos 26.0); quyết định W-10, W-11, W-12 của Human ngày 2026-12-04; 24 requirements EARS, 37 acceptance criteria.
+- Risks and assumptions: Định nghĩa bản Wine cũ "còn dùng được" (qua kiểm tra REQ-020 và chính nó không yêu cầu macOS cao hơn máy) do Agent đề xuất, Human đồng ý ngày 2026-12-04. Thông báo của REQ-023 hiện mỗi lần mở hay chỉ một lần là chi tiết cho PLAN. Architecture Profile còn PENDING nên deployment target có thể đổi; SPEC không ghi cứng con số. Giá trị log rotation, ngưỡng dung lượng và phân loại thư viện như trước.
+- Alternatives considered: Giữ REQ-001 chặn cả bản cũ (bump `patch`); Human không chọn vì người dùng sẽ mất runtime đang chạy được.
+- Required human decision: Approve SPEC v1.1.0 hoặc REVISE. Human đã đồng ý assumption "còn dùng được" ở REQ-023 ngày 2026-12-04.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyệt và khóa SPEC. W-09 chấp nhận để mở, chốt danh sách dấu hiệu giới hạn tần suất khi kiểm chứng V5 trước PLAN. V5 và phân loại thư viện phải xong trước PLAN
+- Decision: Duyet SPEC v1.1.0: REQ-001, REQ-023, REQ-024; W-09 va W-13 den W-16 de PLAN
 - Reviewer: nang
-- Reviewed at: 2026-12-04T02:47:45+07:00
-- Follow-up: Lập Architecture Profile Swift, kiểm chứng V1 V4 V5 và phân loại thư viện, rồi /sdd-plan --feature=embed-wine
+- Reviewed at: 2026-12-04T03:45:04+07:00
+- Follow-up: Duyet bao cao kiem chung va Architecture Profile

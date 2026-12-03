@@ -1,5 +1,5 @@
 # Architecture Profile
-# Version: 1.0.0
+# Version: 2.0.0
 # Status: DRAFT
 # Mục đích: Nguồn sự thật tech stack và kiến trúc canonical cho artifact do SDD/ADD sinh ra.
 
@@ -12,41 +12,104 @@ Skill resolve quyết định công nghệ theo thứ tự:
 1. Profile này khi `Status: APPROVED`.
 2. Repository evidence rõ ràng: manifest, lockfile, runtime config, source layout.
 3. Input explicit của command, ví dụ `/sdd-init --stack="..."`.
-4. Core-only starter baseline bên dưới.
+4. Core-only starter baseline.
 
 Mâu thuẫn giữa các nguồn là **blocking configuration gap**. Skill phải lưu AI recommendation và yêu cầu Human reviewer có thẩm quyền quyết định; không được chọn một bên hoặc sinh artifact adapter-specific.
 
+> Binding của repository này là **Swift-native cho macOS** theo RFC-001, không phải baseline trung tính của template (RFC-001 R2). Các thư mục `src/` và `tests/` còn lại từ template là placeholder TypeScript cũ, không phải evidence cho binding.
+
 ---
 
-## 2. Baseline đã approved
+## 2. Baseline đề xuất
 
-| Mối quan tâm | Giá trị đã chọn | Status | Evidence |
+| Mối quan tâm | Giá trị đề xuất | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| Ngôn ngữ | TypeScript | APPROVED | `CLAUDE.md` §2.1, `src/` layout |
-| Runtime | Node.js | APPROVED | Core-only baseline |
-| Kiến trúc | Clean Architecture / Hexagonal | APPROVED | `CLAUDE.md` §2.1, `CONSTITUTION.md` ARCH-01 |
-| Domain layer | `src/domain/` — TypeScript thuần, không third-party dependency | APPROVED | `CLAUDE.md` §2.1 |
-| Use-case layer | `src/usecase/` — application workflow và port | APPROVED | `CLAUDE.md` §2.1 |
-| Interface layer | `src/interface/` — HTTP/event adapter, DTO, presenter | APPROVED | `CLAUDE.md` §2.1 |
-| Infrastructure layer | `src/infra/` — repository, cache, external adapter | APPROVED | `CLAUDE.md` §2.1 |
-| Shared layer | `src/shared/` — logging, security, common utility | APPROVED | `CLAUDE.md` §2.1 |
-| Vị trí test | `tests/` | APPROVED | Repository layout |
+| Ngôn ngữ | Swift 6 (language mode 6, `swift-tools-version: 6.0`) | PENDING | RFC-001 §6 phương án C APPROVED; toolchain máy dev: Apple Swift 6.3.1 |
+| UI framework | SwiftUI | PENDING | RFC-001 §6 phương án C (Swift + SwiftUI) |
+| Nền tảng | macOS, chip Apple (arm64). Mac Intel deferred theo SPEC `embed-wine` mục 8 | PENDING | SPEC `embed-wine` APPROVED & LOCKED; Human giữ deferred ngày 2026-12-04 |
+| macOS deployment target | macOS 26.0 cho bản đầu; xem lại khi có máy macOS cũ hơn để thử (quyết định Human 2026-12-04) | PENDING | Lý do: `lib/libvulkan.1.4.350.dylib` trong bản Wine Gcenx 11.21 có minos 26.0 (các binary khác 10.13–10.15), và nhóm chỉ có một máy chạy macOS 26.3 để thử. Xem `.sdd/reviews/verify-embed-wine-2026-12-04.md` mục 5 |
+| Kiến trúc | Clean Architecture / Hexagonal; mỗi layer là một SPM target | PENDING | `CONSTITUTION.md` v2.0.0 `ARCH-01` |
+| Build system | Swift Package Manager cho các layer; app target `.app` sinh bằng XcodeGen từ `project.yml` | PENDING | RFC-001 §4 bước 5 (`Package.swift`, `project.yml`, `Sources/`, `Tests/`) |
+| Third-party package | Không có | PENDING | Mọi nhu cầu hiện tại có trong framework của Apple; thêm package cần Human approval (`AGENTS.md` §3) |
+
+### 2.1 Layout và chiều phụ thuộc đề xuất
+
+```text
+Package.swift
+project.yml                     # XcodeGen: app target WinNest (.app), composition root
+Sources/
+├── WinNestDomain/              # Entity, Value Object; không import target nào
+├── WinNestShared/              # Error type, logging facade, tiện ích thuần
+├── WinNestUsecase/             # Business rule (@ears), port (protocol)
+├── WinNestInterface/           # SwiftUI view, view model; chỉ gọi Usecase
+├── WinNestInfrastructure/      # Triển khai port: mạng, filesystem, process, hash
+└── WinNestApp/                 # Composition root: nối Infrastructure vào port của Usecase
+Tests/
+├── WinNestDomainTests/
+├── WinNestUsecaseTests/
+└── WinNestInfrastructureTests/
+```
+
+| Target | Được phụ thuộc vào |
+| :--- | :--- |
+| `WinNestDomain` | không target nào |
+| `WinNestShared` | không target nào |
+| `WinNestUsecase` | `WinNestDomain`, `WinNestShared` |
+| `WinNestInterface` | `WinNestUsecase`, `WinNestDomain`, `WinNestShared` |
+| `WinNestInfrastructure` | `WinNestUsecase`, `WinNestDomain`, `WinNestShared` |
+| `WinNestApp` | tất cả target trên |
+
+Mọi dependency khai báo tường minh trong `Package.swift` theo `ARCH-01`. Business rule đặt trong `WinNestUsecase` và mang `/// @ears .sdd/features/{slug}/SPEC.md#REQ-XXX` theo `ENG-01`.
 
 ---
 
 ## 3. Technology binding
 
-| Mối quan tâm | Giá trị đã chọn | Status | Evidence / Human Decision |
+Không feature nào hiện tại cần HTTP server, database, ORM, cache hoặc message broker. Theo `ARCH-01`, không tạo adapter giả cho các mục này.
+
+| Mối quan tâm | Giá trị đề xuất | Status | Evidence / Human Decision |
 | :--- | :--- | :--- | :--- |
-| HTTP framework / transport | Chưa chọn | BLOCKED | Không có `package.json`, application bootstrap hoặc Human decision |
-| Database engine | Chưa chọn | BLOCKED | Không có DB config, migration hoặc Human decision |
-| ORM / query layer | Chưa chọn | BLOCKED | Không có dependency manifest hoặc Human decision |
-| Cache | Chưa chọn | OPTIONAL | Chỉ chọn khi feature cần caching |
-| Message broker | Chưa chọn | OPTIONAL | Chỉ chọn khi `SPEC.md` có async/reliability requirement cần broker và Human decision |
-| Validation library | Chưa chọn | BLOCKED khi lập kế hoạch interface validation | Không có dependency manifest hoặc Human decision |
-| Test framework / command | Chưa chọn | BLOCKED trước executable task | Không có `package.json`, script hoặc Human decision |
-| Build / lint command | Chưa chọn | BLOCKED trước executable task | Không có `package.json`, CI config hoặc Human decision |
-| Deployment environment | Chưa chọn | OPTIONAL | Chỉ chọn khi lập kế hoạch deployment architecture |
+| Transport (server) | Không dùng | N/A | Ứng dụng desktop, không nhận request (RFC-001 §1) |
+| HTTP client (tải Wine) | `URLSession` (Foundation) trong `WinNestInfrastructure` | PENDING | SPEC REQ-006 đến REQ-012, REQ-021 cần range request, ETag, Retry-After. Hành vi GitHub Releases chờ V5 |
+| Chạy process (Wine) | `Process` (Foundation) trong `WinNestInfrastructure` | PENDING | SPEC REQ-017, REQ-018, REQ-020 |
+| Hash SHA-256 | `CryptoKit` trong `WinNestInfrastructure` | PENDING | SPEC REQ-013, REQ-020, REQ-022 |
+| Lưu trạng thái cục bộ | File JSON (`Codable`) trong Application Support, không dùng database. Ghi file an toàn: dữ liệu không được hỏng khi app thoát đột ngột giữa lúc ghi (ví dụ ghi file tạm rồi thay thế nguyên tử); cách làm cụ thể chốt ở PLAN | PENDING | Quyết định Human 2026-12-04; SPEC mục 5 (WineRuntimeRecord, DownloadSessionRecord); thuộc `DATA-01` |
+| Database / ORM | Không dùng | N/A | Không có yêu cầu trong SPEC |
+| Cache / message broker | Không dùng | N/A | Không có yêu cầu trong SPEC |
+| Validation library | Không dùng; kiểm tra bằng code Swift trong Usecase | PENDING | Không có transport nhận input bên ngoài |
+| Test framework | Swift Testing (`import Testing`), chạy bằng `swift test` | PENDING | Đã chạy thử trên máy dev, xem mục 3.1. XCTest vẫn dùng được nếu cần UI test |
+| Lint / format | `swift format` đi kèm toolchain (swift-format 6.3.0), cấu hình mặc định | PENDING | Đã chạy thử, xem mục 3.1. Không cần cài thêm; SwiftLint chưa cài và không đề xuất |
+| Sinh project app | XcodeGen | PENDING, UNVERIFIED | Human chọn XcodeGen ngày 2026-12-04; giữ UNVERIFIED tới khi cài và chạy thử. **Chưa cài trên máy dev** |
+| CI | GitHub Actions `macos-latest` | PENDING, UNVERIFIED | RFC-001 R3, R7. Workflow hiện tại vẫn là `ubuntu-latest` |
+| Ký và notarize | `codesign`, `xcrun notarytool` | UNVERIFIED | V2 của RFC-001, chỉ cần trước khi phát hành |
+| Deployment / phân phối | Ngoài App Store, Developer ID | OPTIONAL | Chọn khi lập kế hoạch phát hành |
+
+### 3.1 Lệnh xác minh
+
+Các lệnh dưới đây chạy từ thư mục gốc repository. Lệnh ghi dạng `- Command:` sẽ trở thành exact approved command khi Human duyệt profile; `scripts/self-heal.sh` chỉ nhận đúng dạng này. Lệnh chưa kiểm chứng ghi dạng khác để không bị dùng nhầm.
+
+**Đã kiểm chứng trên máy dev** (macOS 26.3 arm64, Xcode 26.4.1, Apple Swift 6.3.1), ngày 2026-12-04, bằng một package thử ngoài repository có 2 target thư viện và 1 test target:
+
+- Command: swift build
+- Status: PENDING
+- Evidence: package thử build thành công ("Build complete!"). Repository chưa có `Package.swift`.
+
+- Command: swift test
+- Status: PENDING
+- Evidence: package thử chạy 1 test Swift Testing, kết quả passed. Repository chưa có test.
+
+- Command: swift format lint --strict --recursive Sources Tests Package.swift
+- Status: PENDING
+- Evidence: lệnh chạy được, báo lỗi định dạng có dòng cụ thể và trả exit code 1 khi vi phạm. Chưa chạy trên code thật.
+
+**Chưa kiểm chứng được trên máy này:**
+
+- Lệnh đề xuất (UNVERIFIED): `xcodegen generate` — XcodeGen chưa cài, repository chưa có `project.yml`.
+- Lệnh đề xuất (UNVERIFIED): `xcodebuild -project WinNest.xcodeproj -scheme WinNest -configuration Debug -destination 'platform=macOS' build` — phụ thuộc project do XcodeGen sinh ra.
+- Lệnh đề xuất (UNVERIFIED): các lệnh trên chạy trên GitHub Actions `macos-latest` — chưa biết phiên bản Xcode của runner có hỗ trợ Swift 6.3 không.
+- Lệnh đề xuất (UNVERIFIED): `codesign --verify --deep --strict <app>` và `xcrun notarytool submit` — V2, cần Developer ID thật.
+
+Khi có `Package.swift` và `project.yml` thật, phải chạy lại các lệnh trên trong repository và cập nhật evidence trước khi PLAN dùng chúng.
 
 ---
 
@@ -55,9 +118,9 @@ Mâu thuẫn giữa các nguồn là **blocking configuration gap**. Skill phả
 | Artifact / skill | Có thể dùng core-only baseline? | Điều kiện |
 | :--- | :--- | :--- |
 | `CONTEXT.md` / `/sdd-context` | Có | Reference profile, chỉ ghi unknown liên quan feature. |
-| `SPEC.md` / `/sdd-spec` | Có | Requirement technology-neutral; không dùng ORM decorator hoặc framework schema. |
-| `PLAN.md` / `/sdd-plan` | Không, nếu feature cần HTTP, persistence, validation hoặc test command | Binding bắt buộc phải được chọn và có evidence. |
-| `TASKS.md` / `/sdd-tasks` | Không | Cần Plan approved và test/build command đã chọn. |
+| `SPEC.md` / `/sdd-spec` | Có | Requirement technology-neutral. |
+| `PLAN.md` / `/sdd-plan` | Không | Cần profile `APPROVED`; với `embed-wine` thêm V1, V4, V5 và phân loại thư viện. |
+| `TASKS.md` / `/sdd-tasks` | Không | Cần Plan approved và lệnh build/test/lint đã kiểm chứng trong repository. |
 | `/add-execute`, `/sdd-layer-edit` | Không | Cần binding đã chọn và verification command runnable. |
 | Technical skill adapter guidance | Không, nếu adapter-specific | Báo `CONFIGURATION GAP`; chỉ đưa ra architecture check framework-neutral. |
 
@@ -69,7 +132,7 @@ Mâu thuẫn giữa các nguồn là **blocking configuration gap**. Skill phả
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
 - Scope: `.sdd/architecture-profile.md` — <feature or requested task>
-- Recommendation: Select <HTTP framework / database / ORM / test command> before technical planning or execution.
+- Recommendation: Select <binding / command> before technical planning or execution.
 - Evidence: <files checked and no/conflicting evidence found>
 - Risks and assumptions: Generating framework-specific files or commands now would be speculative.
 - Alternatives considered: <supported stack options relevant to the project>
@@ -89,8 +152,8 @@ Dùng `/sdd-review --target=.sdd/architecture-profile.md ...` để ghi approval
 
 ## 6. Governance liên quan
 
-- `CONSTITUTION.md` là thẩm quyền cho hard security và architecture constraint.
-- `CLAUDE.md` là bộ nhớ kiến trúc dành cho con người; phải phản ánh profile đã approved.
+- `CONSTITUTION.md` v2.0.0 là thẩm quyền cho hard security và architecture constraint (`ARCH-01`, `ENG-01` theo RFC-001).
+- `CLAUDE.md` là bộ nhớ kiến trúc dành cho con người; phải phản ánh profile đã approved (RFC-001 §4 bước 4).
 - `.sdd/constraints/` quản lý global, business và safety constraint. Constraint chỉ áp dụng adapter-specific khi Architecture Profile đã chọn binding tương ứng.
 - `.sdd/mcp-config.yaml` kiểm soát quyền tool, không chọn công nghệ.
 
@@ -98,12 +161,12 @@ Dùng `/sdd-review --target=.sdd/architecture-profile.md ...` để ghi approval
 
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/architecture-profile.md` — starter-template baseline
-- Recommendation: Approve the TypeScript + Node.js + Clean Architecture baseline and select HTTP framework, database, ORM/query layer, validation, test, build, and lint commands before implementation planning.
-- Evidence: Repository has only Clean Architecture placeholder directories; no `package.json`, lockfile, runtime bootstrap, database config, or test runner.
-- Risks and assumptions: Adapter-specific PLAN, TASKS, source code, and commands would otherwise be unsupported assumptions.
-- Alternatives considered: Keep the template core-only; select bindings per project during `/sdd-init` or `/sdd-adopt`.
-- Required human decision: Approve this profile and provide the bindings required for the first implementation feature.
+- Scope: `.sdd/architecture-profile.md` v2.0.0 — chuyển binding sang Swift + SwiftUI theo RFC-001 (Migration Plan bước 3)
+- Recommendation: Duyệt binding Swift 6 + SwiftUI, layout SPM 6 target ở mục 2.1, các framework Apple ở mục 3, lưu trạng thái bằng file JSON ghi an toàn và ba lệnh `swift build`, `swift test`, `swift format lint --strict --recursive Sources Tests Package.swift`. macOS deployment target 26.0 cho bản đầu. Chấp nhận rằng XcodeGen, `xcodebuild`, CI macOS và ký/notarize còn UNVERIFIED.
+- Evidence: RFC-001 APPROVED (phương án C, Migration Plan bước 3 và 5, R3, R7, V2); `CONSTITUTION.md` v2.0.0 `ARCH-01`, `ENG-01`; SPEC `embed-wine` v1.0.0 APPROVED & LOCKED (REQ-001, REQ-006 đến REQ-022, mục 5); máy dev macOS 26.3 arm64, Xcode 26.4.1, Swift 6.3.1; package thử ngoài repository chạy được `swift build`, `swift test` và `swift format lint`; `xcodegen` và `swiftlint` không có trên máy; `.github/workflows/sdd-gate.yml` dùng `ubuntu-latest`.
+- Risks and assumptions: Ba lệnh mới chỉ kiểm chứng trên package thử, chưa chạy trên code thật. Chỉ có 1 máy Mac (RFC-001 R7), nên CI macOS chưa kiểm chứng là rủi ro cao. Tên target là đề xuất. `.gitignore` chưa có `.build/` và `*.xcodeproj` (nếu project được sinh ra, không commit).
+- Alternatives considered: SwiftLint thay `swift format` (phải cài thêm, chưa có trên máy); XCTest thay Swift Testing (cũ hơn, vẫn dùng cho UI test được); commit `.xcodeproj` thay XcodeGen (không cần cài thêm nhưng dễ xung đột merge khi 4 người cùng sửa); SwiftData thay file JSON (thêm phụ thuộc framework và schema migration cho dữ liệu nhỏ).
+- Required human decision: Duyệt profile. Human đã quyết ngày 2026-12-04: đồng ý Swift 6 + SwiftUI, layout và ba lệnh; deployment target 26.0 cho bản đầu vì `libvulkan` của bản Wine ghim yêu cầu macOS 26.0 và nhóm chỉ có máy macOS 26.3, xem lại khi có máy cũ hơn; lưu trạng thái bằng file JSON (`Codable`) ghi an toàn trong Application Support; dùng XcodeGen, giữ UNVERIFIED tới khi cài và chạy thử; Mac Intel deferred.
 
 ## Human Final Review
 - Status: PENDING

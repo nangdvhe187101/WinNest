@@ -40,14 +40,68 @@
 - REQ-004 không có nhánh `IF` vì dữ liệu dung lượng được ghim sẵn; trường hợp bản phát hành thiếu giá trị ghim là lỗi quy trình release, đã ghi ở mục 9.
 - Không còn cụm từ mơ hồ trong danh sách kiểm tra.
 
+## Lượt 3 — SPEC v1.1.0 (2026-12-04)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.1.0 (DRAFT), sau `/sdd-update --bump=minor`
+- Kết quả: **PASS** (0 lỗi, 3 cảnh báo mới; W-09 vẫn mở như lượt 2)
+- Metadata: SemVer `1.1.0` hợp lệ; `Status: DRAFT`; REQ-001 đến REQ-023 duy nhất và liên tục; 34 acceptance criteria; có Changelog và Change Impact Record.
+- Phạm vi kiểm tra: phần thay đổi (REQ-001, REQ-023, AC-01, AC-33, AC-34, Error Handling, Feature Lock) và chỗ liên quan tới chúng. Phần không đổi đã đạt ở lượt 2.
+
+### Cảnh báo (WARNING)
+
+| ID | Vị trí | Vấn đề | Đề xuất |
+| :--- | :--- | :--- | :--- |
+| W-10 | REQ-016, REQ-019 so với REQ-001, REQ-023 | Runtime đang dùng bị hỏng (REQ-016 cho tải lại runtime) hoặc rollback thất bại (REQ-019 cho tải lại bản cũ) trong khi macOS thấp hơn mức bản Wine ghim yêu cầu. Chưa rõ WinNest tải lại bản nào: bản đang ghim thì không chạy được trên máy; bản cũ thì REQ-001 lại chặn mọi luồng cài đặt khi không còn bản dùng được. | Human quyết định: (a) chặn theo REQ-001, không cho tải lại; hoặc (b) cho tải lại đúng bản cũ đã từng cài, với SHA-256 đã ghim của bản đó. Phương án (b) là hành vi mới. |
+| W-11 | SPEC mục 9 | Ghi chú "Tiêu chí 'bản cũ dùng được' cho REQ-019" vẫn để PLAN quyết, trong khi REQ-023 đã định nghĩa "còn dùng được". | Làm rõ câu chữ: REQ-019 dùng định nghĩa của REQ-023 và bỏ ghi chú ở mục 9. Không đổi hành vi nếu Human đồng ý REQ-019 dùng cùng định nghĩa. |
+| W-12 | REQ-023, đoạn thứ hai | Câu định nghĩa "còn dùng được" không theo mẫu EARS. Đây là định nghĩa chứ không phải requirement, nhưng nằm trong thân REQ. | Chuyển định nghĩa sang mục 5, cạnh định nghĩa "Dữ liệu người dùng", và để REQ-023 tham chiếu tới đó. Chỉ đổi vị trí, không đổi hành vi. |
+
+### Ghi chú
+
+- REQ-001 mới (`IF … và … THEN … SHALL`) và ba vế của REQ-023 đúng mẫu EARS.
+- Đoạn "> Phạm vi" dưới REQ-001 là ghi chú giải thích, không phải requirement. Nó không đặt hành vi mới, nên không tính là lỗi.
+- Không có cụm từ mơ hồ mới.
+- AC-01, AC-33, AC-34 có cách kiểm thử rõ (macOS giả qua port của Usecase).
+
+## Lượt 4 — SPEC v1.1.0 sau quyết định W-10, W-11, W-12 (2026-12-04)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.1.0 (DRAFT)
+- Kết quả: **PASS** (0 lỗi; không có điểm chặn việc duyệt; 4 cảnh báo nhỏ đã ghi vào mục 9 của SPEC cho PLAN)
+- Metadata: SemVer `1.1.0` (giữ nguyên theo Human); `Status: DRAFT`; REQ-001 đến REQ-024 duy nhất và liên tục; 37 acceptance criteria; Human Final Review `PENDING`.
+
+### Xử lý cảnh báo lượt 3
+
+| ID | Xử lý |
+| :--- | :--- |
+| W-10 | Đã sửa theo phương án (b) của Human: thêm REQ-024; REQ-001, REQ-016, REQ-019 tham chiếu REQ-024; thêm AC-35 đến AC-37 và 2 dòng Error Handling. |
+| W-11 | Đã sửa: REQ-019 dùng định nghĩa "còn dùng được" ở mục 5; bỏ ghi chú tương ứng ở mục 9. |
+| W-12 | Đã sửa: định nghĩa "còn dùng được" chuyển sang mục 5; thêm định nghĩa "phiên bản đủ điều kiện tải lại". |
+
+### Kiểm tra phần mới
+
+- REQ-024 có nhánh `WHEN … SHALL` và nhánh lỗi `IF … THEN … SHALL` (không có phiên bản đủ điều kiện, file không còn ở nguồn tải, thiếu SHA-256 ghim).
+- Tham chiếu REQ-024 trong REQ-016 và REQ-019 nằm trong vế `THEN` của câu `IF` sẵn có, không tạo câu ngoài mẫu EARS.
+- REQ-001 và REQ-024 không mâu thuẫn: REQ-001 chặn mọi luồng trừ tải lại theo REQ-024; nhánh lỗi của REQ-024 dùng cùng thông báo về phiên bản macOS cần có.
+- Không có cụm từ mơ hồ mới.
+
+### Cảnh báo nhỏ, ghi cho PLAN (mục 9 của SPEC)
+
+| ID | Vị trí | Vấn đề | Disposition |
+| :--- | :--- | :--- | :--- |
+| W-13 | REQ-024 | Nhiều phiên bản đủ điều kiện tải lại: chọn phiên bản nào. | Ghi mục 9 cho PLAN |
+| W-14 | REQ-024 | "File không còn ở nguồn tải" khác lỗi mạng thế nào. Đề xuất: chỉ khi máy chủ báo không tìm thấy (REQ-012). | Ghi mục 9 cho PLAN |
+| W-15 | REQ-024 | Phiên bản cũ thiếu giá trị dung lượng đã ghim. | Ghi mục 9 cho PLAN (lỗi quy trình phát hành) |
+| W-16 | REQ-024, mục 5 | Nơi lưu giá trị ghim của các phiên bản đã từng cài để còn khi runtime bị hỏng hoặc bị xóa. | Ghi mục 9 cho PLAN |
+
+W-09 vẫn mở, hoãn tới PLAN theo quyết định Human.
+
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: lint lượt 2 của `.sdd/features/embed-wine/SPEC.md` v1.0.0 DRAFT
-- Recommendation: Lint đạt. SPEC đủ điều kiện để Human review; W-09 được chấp nhận là hoãn đến V5.
+- Scope: lint `.sdd/features/embed-wine/SPEC.md`: lượt 2 (v1.0.0), lượt 3 và lượt 4 (v1.1.0)
+- Recommendation: Lượt 4 đạt, không có lỗi và không có điểm chặn việc duyệt SPEC v1.1.0. W-10, W-11, W-12 đã xử lý theo quyết định Human. W-13 đến W-16 và W-09 để PLAN giải quyết.
 - Evidence: Đọc lại REQ-001 đến REQ-022, mục 4 đến 9 và Acceptance Criteria; đối chiếu 5 mẫu EARS và danh sách cụm từ mơ hồ của `/sdd-lint`.
 - Risks and assumptions: Lint do Agent phân tích, không có công cụ tự động. PLAN vẫn bị chặn đến khi V1, V4, V5 được kiểm chứng và Architecture Profile được duyệt.
 - Alternatives considered: Chốt danh sách tín hiệu giới hạn tần suất ngay. Không chọn vì chưa có dữ liệu thật từ GitHub Releases.
-- Required human decision: Chấp nhận kết quả lint và disposition của W-09.
+- Required human decision: Chấp nhận kết quả lint và disposition của W-13 đến W-16.
 
 ## Human Final Review
 - Status: PENDING
