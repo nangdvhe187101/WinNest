@@ -168,12 +168,40 @@
 - Residual blocker: none cho PLAN
 - Sync-back decision: Không cần `/sdd-trace`; sync lại sau khi PLAN được tạo
 
+## SDD SYNC — lượt 7 (2026-12-04)
+
+- Feature: embed-wine
+- Reason: PLAN và TASKS APPROVED; profile duyệt lại với binding giải nén và cài Rosetta (không truyền `--reason`, Agent tóm tắt)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: embed-wine
+- Owner: Human project owner
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `.sdd/architecture-profile.md` Human Final Review `APPROVED` (nang, 2026-12-04T04:10:57+07:00); `PLAN.md` `APPROVED` (nang, 2026-12-04T04:13:47+07:00); `TASKS.md` `APPROVED` (nang, 2026-12-04T04:19:50+07:00); `.sdd/reviews/agents-edit.md` `PENDING`
+- Unresolved decision: duyệt `agents-edit.md` có peer review trước T001; Human cài XcodeGen
+- Next trace/sync step: N/A cho tới T001; `/sdd-sync` sau T001
+
+## Action Record — sync-embed-wine-7
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync --feature=embed-wine`; sửa dòng registry trong `.sdd/README.md`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: profile, PLAN, TASKS đã `APPROVED` trước action
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status của `embed-wine` ghi PLAN, TASKS APPROVED và điều kiện trước T001; `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: `agents-edit.md` `PENDING` chặn T001
+- Sync-back decision: Không cần `/sdd-trace` (chưa có code); sync lại sau T001
+
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `embed-wine` (lượt 1 đến 6)
-- Recommendation: Chấp nhận dòng registry mới (SPEC v1.1.0, báo cáo kiểm chứng, RFC-002 và Architecture Profile APPROVED; sẵn sàng `/sdd-plan`).
-- Evidence: Header và review block của `CONTEXT.md`, `SPEC.md` tại thời điểm từng lượt sync.
-- Risks and assumptions: Dòng registry phải sync lại khi PLAN được tạo hoặc SPEC đổi qua `/sdd-update`.
+- Scope: registry sync cho `embed-wine` (lượt 1 đến 7)
+- Recommendation: Chấp nhận dòng registry mới (SPEC v1.1.0, profile, PLAN, TASKS APPROVED; T001 chờ `agents-edit.md` và XcodeGen).
+- Evidence: Header và review block của `CONTEXT.md`, `SPEC.md`, profile, `PLAN.md`, `TASKS.md` tại thời điểm từng lượt sync.
+- Risks and assumptions: Dòng registry phải sync lại sau T001 hoặc khi artifact đổi qua `/sdd-update`.
 - Alternatives considered: Giữ trạng thái cũ; không chọn vì sai với evidence.
 - Required human decision: Xác nhận kết quả sync.
 

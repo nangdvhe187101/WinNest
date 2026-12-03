@@ -81,6 +81,8 @@ Không feature nào hiện tại cần HTTP server, database, ORM, cache hoặc 
 | Lint / format | `swift format` đi kèm toolchain (swift-format 6.3.0), cấu hình mặc định | PENDING | Đã chạy thử, xem mục 3.1. Không cần cài thêm; SwiftLint chưa cài và không đề xuất |
 | Sinh project app | XcodeGen | PENDING, UNVERIFIED | Human chọn XcodeGen ngày 2026-12-04; giữ UNVERIFIED tới khi cài và chạy thử. **Chưa cài trên máy dev**; Human tự cài trước T001 (RFC-002) |
 | CI | GitHub Actions `macos-latest` | PENDING, UNVERIFIED | RFC-001 R3, R7. Workflow hiện tại vẫn là `ubuntu-latest` |
+| Giải nén runtime | `/usr/bin/tar` của macOS qua `Process` trong `WinNestInfrastructure`; chỉ giải nén file đã khớp SHA-256, vào thư mục staging tạm | PENDING | Quyết định Human 2026-12-04 (PLAN `embed-wine` Q2); SPEC REQ-022. Công cụ có sẵn trong macOS, không phải package bên thứ ba. Chưa chạy trên `.tar.xz` của Wine trong repository; test giải nén sẽ là evidence |
+| Cài Rosetta 2 | `/usr/sbin/softwareupdate --install-rosetta --agree-to-license` qua `Process`, chỉ sau khi người dùng được báo lệnh này chấp nhận giấy phép của Apple và bấm đồng ý | PENDING | Quyết định Human 2026-12-04 (PLAN `embed-wine` Q3); SPEC REQ-003. Máy dev đã có Rosetta nên **chưa chạy thật được**; nhánh tự cài chỉ kiểm bằng port giả |
 | Ký và notarize | `codesign`, `xcrun notarytool` | UNVERIFIED | V2 của RFC-001, chỉ cần trước khi phát hành |
 | Deployment / phân phối | Ngoài App Store, Developer ID | OPTIONAL | Chọn khi lập kế hoạch phát hành |
 
@@ -163,16 +165,16 @@ Dùng `/sdd-review --target=.sdd/architecture-profile.md ...` để ghi approval
 
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/architecture-profile.md` v2.0.0 — chuyển binding sang Swift + SwiftUI theo RFC-001 (Migration Plan bước 3)
+- Scope: `.sdd/architecture-profile.md` v2.0.0 — chuyển binding sang Swift + SwiftUI theo RFC-001 (Migration Plan bước 3); bổ sung ngày 2026-12-04 hai binding giải nén (`/usr/bin/tar`) và cài Rosetta (`softwareupdate`) theo PLAN `embed-wine` Q2, Q3. Lần duyệt trước (nang, 2026-12-04T04:00:30+07:00) mất hiệu lực vì profile đổi.
 - Recommendation: Duyệt binding Swift 6 + SwiftUI, layout SPM 6 target ở mục 2.1, các framework Apple ở mục 3, lưu trạng thái bằng file JSON ghi an toàn và ba lệnh `swift build`, `swift test`, `swift format lint --strict --recursive Sources Tests Package.swift`. macOS deployment target 26.0 cho bản đầu. Chấp nhận rằng XcodeGen, `xcodebuild`, CI macOS và ký/notarize còn UNVERIFIED. TASKS lập được khi ba lệnh chạy trên package thử; T001 là task khởi tạo theo ngoại lệ `ENG-03` (RFC-002).
 - Evidence: RFC-001 APPROVED (phương án C, Migration Plan bước 3 và 5, R3, R7, V2); `CONSTITUTION.md` v2.1.0 `ARCH-01`, `ENG-01`, ngoại lệ khởi tạo `ENG-03` (RFC-002 APPROVED); SPEC `embed-wine` v1.0.0 APPROVED & LOCKED (REQ-001, REQ-006 đến REQ-022, mục 5); máy dev macOS 26.3 arm64, Xcode 26.4.1, Swift 6.3.1; package thử ngoài repository chạy được `swift build`, `swift test` và `swift format lint`; `xcodegen` và `swiftlint` không có trên máy; `.github/workflows/sdd-gate.yml` dùng `ubuntu-latest`.
 - Risks and assumptions: Ba lệnh mới chỉ kiểm chứng trên package thử, chưa chạy trên code thật. Chỉ có 1 máy Mac (RFC-001 R7), nên CI macOS chưa kiểm chứng là rủi ro cao. Tên target là đề xuất. `.gitignore` chưa có `.build/` và `*.xcodeproj` (nếu project được sinh ra, không commit).
 - Alternatives considered: SwiftLint thay `swift format` (phải cài thêm, chưa có trên máy); XCTest thay Swift Testing (cũ hơn, vẫn dùng cho UI test được); commit `.xcodeproj` thay XcodeGen (không cần cài thêm nhưng dễ xung đột merge khi 4 người cùng sửa); SwiftData thay file JSON (thêm phụ thuộc framework và schema migration cho dữ liệu nhỏ).
-- Required human decision: Duyệt profile. Human đã quyết ngày 2026-12-04: đồng ý Swift 6 + SwiftUI, layout và ba lệnh; deployment target 26.0 cho bản đầu vì `libvulkan` của bản Wine ghim yêu cầu macOS 26.0 và nhóm chỉ có máy macOS 26.3, xem lại khi có máy cũ hơn; lưu trạng thái bằng file JSON (`Codable`) ghi an toàn trong Application Support; dùng XcodeGen, giữ UNVERIFIED tới khi cài và chạy thử; Mac Intel deferred.
+- Required human decision: Duyệt lại profile, gồm hai binding mới ở mục 3 (giải nén, cài Rosetta). Human đã quyết ngày 2026-12-04: đồng ý Swift 6 + SwiftUI, layout và ba lệnh; deployment target 26.0 cho bản đầu vì `libvulkan` của bản Wine ghim yêu cầu macOS 26.0 và nhóm chỉ có máy macOS 26.3, xem lại khi có máy cũ hơn; lưu trạng thái bằng file JSON (`Codable`) ghi an toàn trong Application Support; dùng XcodeGen, giữ UNVERIFIED tới khi cài và chạy thử; Mac Intel deferred.
 
 ## Human Final Review
 - Status: APPROVED
-- Decision: Duyet Swift 6, SwiftUI, layout SPM, ba lenh swift, luu JSON, XcodeGen, deployment target macOS 26.0, ngoai le khoi tao theo RFC-002; XcodeGen, xcodebuild, CI macOS, codesign, notarytool con UNVERIFIED
+- Decision: Duyet them binding /usr/bin/tar va softwareupdate --install-rosetta co dong y cua nguoi dung; ba lenh swift tro lai APPROVED nhu lan duyet truoc
 - Reviewer: nang
-- Reviewed at: 2026-12-04T04:00:30+07:00
-- Follow-up: /sdd-plan --feature=embed-wine
+- Reviewed at: 2026-12-04T04:10:57+07:00
+- Follow-up: Duyet PLAN embed-wine
