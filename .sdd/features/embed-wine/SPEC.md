@@ -1,7 +1,7 @@
 # SPEC — embed-wine
 
 # Version: 1.0.0 (DRAFT)
-# Status: DRAFT
+# Status: APPROVED & LOCKED
 # Feature: embed-wine
 # Depth: DETAILED
 # Risk posture: elevated
@@ -41,15 +41,15 @@ WHEN WinNest chạy trên máy chip Apple và Rosetta 2 chưa được cài, Win
 
 ### REQ-004: Hiển thị dung lượng trước khi tải
 
-WHEN WinNest chuẩn bị tải Wine runtime lần đầu, WinNest SHALL hiển thị dung lượng file sẽ tải và dung lượng đĩa cần thiết sau cài đặt trước khi bắt đầu tải.
+WHEN WinNest chuẩn bị tải Wine runtime lần đầu, WinNest SHALL hiển thị dung lượng file sẽ tải và dung lượng sau khi giải nén, lấy từ giá trị ghim sẵn trong WinNest cùng chỗ với phiên bản và SHA-256 của bản Wine đó, trước khi bắt đầu tải.
 
 ### REQ-005: Kiểm tra dung lượng đĩa
 
-WHEN WinNest chuẩn bị tải Wine runtime, IF dung lượng đĩa trống không đủ cho cả file tải và quá trình giải nén, THEN WinNest SHALL hiển thị thông báo nêu rõ dung lượng cần và dung lượng hiện có, và không bắt đầu tải.
+WHEN WinNest chuẩn bị tải Wine runtime, IF dung lượng đĩa trống không đủ cho cả file tải và dung lượng sau khi giải nén (giá trị ghim theo REQ-004), THEN WinNest SHALL hiển thị thông báo nêu rõ dung lượng cần và dung lượng hiện có, và không bắt đầu tải.
 
 ### REQ-006: Tải Wine runtime với tiến trình
 
-WHEN người dùng xác nhận tải Wine runtime, WinNest SHALL tải file từ địa chỉ được cấu hình trong WinNest (không hardcode), hiển thị tiến trình tải theo thời gian thực, và cho phép người dùng hủy bất kỳ lúc nào trong quá trình tải.
+WHEN người dùng xác nhận tải Wine runtime, WinNest SHALL tải file từ địa chỉ được cấu hình trong WinNest (không hardcode), hiển thị tiến trình tải theo thời gian thực, và cho phép người dùng hủy bất kỳ lúc nào trong quá trình tải. IF địa chỉ tải được cấu hình bị thiếu hoặc không hợp lệ, THEN WinNest SHALL không bắt đầu tải, báo cấu hình tải không hợp lệ, và không tự thử lại.
 
 ### REQ-007: Timeout khi không nhận được dữ liệu
 
@@ -65,7 +65,7 @@ WHEN người dùng hủy tải hoặc đóng WinNest đang tải, WinNest SHALL
 
 ### REQ-010: Thử lại tự động khi lỗi có thể tự hết
 
-IF tải thất bại do lỗi có thể tự hết (mất kết nối tạm thời, timeout), THEN WinNest SHALL tự động thử lại tối đa 3 lần, chờ lần lượt 5, 10, 20 giây giữa các lần thử, hiển thị đếm ngược và cho người dùng hủy trong thời gian chờ.
+IF tải thất bại do lỗi có thể tự hết (mất kết nối tạm thời, timeout), THEN WinNest SHALL tự động thử lại tối đa 3 lần, chờ lần lượt 5, 10, 20 giây giữa các lần thử, hiển thị đếm ngược và cho người dùng hủy trong thời gian chờ. WHEN người dùng hủy trong thời gian chờ, WinNest SHALL dừng thử lại tự động và hiển thị nút "Thử lại".
 
 ### REQ-011: Dừng thử lại tự động và hiện nút thử lại
 
@@ -73,11 +73,11 @@ IF WinNest đã thử lại đủ 3 lần mà vẫn thất bại, THEN WinNest S
 
 ### REQ-012: Báo lỗi ngay với lỗi không thể tự hết
 
-IF tải thất bại do lỗi không thể tự hết (thiếu dung lượng đĩa, không tìm thấy file trên server, lỗi xác thực tải), THEN WinNest SHALL báo lỗi ngay lập tức, không thực hiện thử lại tự động, và hiển thị thông báo nêu nguyên nhân cụ thể.
+IF tải thất bại do lỗi không thể tự hết (thiếu dung lượng đĩa, không tìm thấy file trên server, máy chủ từ chối truy cập với HTTP 401, hoặc HTTP 403 không có dấu hiệu giới hạn tần suất theo REQ-021), THEN WinNest SHALL báo lỗi ngay lập tức, không thực hiện thử lại tự động, và hiển thị thông báo nêu nguyên nhân cụ thể.
 
 ### REQ-013: Kiểm tra toàn vẹn file bằng SHA-256
 
-WHEN WinNest nhận xong toàn bộ file tải về, WinNest SHALL tính SHA-256 của file và so sánh với giá trị được ghim sẵn trong WinNest cùng phiên bản Wine đó. IF checksum không khớp, THEN WinNest SHALL xóa file, hiển thị thông báo lỗi dễ hiểu, và tính sự kiện này vào giới hạn 3 lần thử của lượt hiện tại.
+WHEN WinNest nhận xong toàn bộ file tải về, WinNest SHALL tính SHA-256 của file và so sánh với giá trị được ghim sẵn trong WinNest cùng phiên bản Wine đó. IF checksum không khớp, THEN WinNest SHALL xóa file, hiển thị thông báo nêu file tải về bị lỗi và WinNest sẽ tải lại, chờ lần lượt 5, 10, 20 giây như REQ-010 (có đếm ngược và cho người dùng hủy), tải lại file từ đầu, và tính sự kiện này vào giới hạn 3 lần thử của lượt hiện tại; khi đã hết giới hạn thì áp dụng REQ-011.
 
 ### REQ-014: Kiểm tra thư viện bắt buộc
 
@@ -89,7 +89,7 @@ IF một thư viện phụ bị thiếu, THEN WinNest SHALL hiển thị cảnh 
 
 ### REQ-016: Tải một lần, dùng offline
 
-WHEN Wine runtime đã được cài thành công, WinNest SHALL khởi chạy Wine từ bản đã cài mà không cần kết nối mạng cho các lần tiếp theo.
+WHEN Wine runtime đã được cài thành công, WinNest SHALL khởi chạy Wine từ bản đã cài mà không cần kết nối mạng cho các lần tiếp theo. IF runtime đã cài bị hỏng theo REQ-020, THEN WinNest SHALL báo cho người dùng, cho phép tải lại runtime, và giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5).
 
 ### REQ-017: Khởi chạy phần mềm Windows qua Wine
 
@@ -97,11 +97,35 @@ WHEN người dùng yêu cầu chạy phần mềm Windows, WinNest SHALL khởi
 
 ### REQ-018: Ghi log mỗi lần chạy
 
-WHEN WinNest khởi chạy phần mềm Windows qua Wine, WinNest SHALL ghi toàn bộ stdout và stderr của Wine vào file log riêng cho mỗi phiên chạy, bao gồm đường dẫn Wine runtime đã dùng, đối số đầy đủ và biến môi trường đã đặt. Log SHALL có cơ chế rotation để giới hạn tổng dung lượng.
+WHEN WinNest khởi chạy phần mềm Windows qua Wine, WinNest SHALL ghi toàn bộ stdout và stderr của Wine vào file log riêng cho mỗi phiên chạy, bao gồm đường dẫn Wine runtime đã dùng, đối số đầy đủ và biến môi trường đã đặt. WinNest SHALL xoay vòng log để tổng dung lượng log không vượt giới hạn NFR-06. IF ghi log thất bại, THEN WinNest SHALL tiếp tục chạy và hiển thị cảnh báo cho người dùng.
 
 ### REQ-019: Giữ bản Wine cũ để rollback
 
-The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ và chuyển về dùng bản cũ khi bản mới gây lỗi.
+The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ khi có bản mới. WHERE có bản Wine cũ đang được giữ và còn dùng được, WinNest SHALL cho phép người dùng tự chọn chuyển về bản cũ đó. WHEN bản Wine đang dùng gặp lỗi (Wine không khởi động được theo REQ-017 hoặc REQ-020, hoặc runtime bị hỏng theo REQ-020) và có bản cũ dùng được, WinNest SHALL đề nghị người dùng quay về bản cũ và SHALL không tự rollback. IF rollback thất bại, THEN WinNest SHALL không chạy runtime lỗi, báo rõ lỗi cho người dùng, cho phép tải lại bản cũ, và không xóa dữ liệu người dùng (định nghĩa ở mục 5).
+
+### REQ-020: Phát hiện runtime bị hỏng
+
+WHEN WinNest được mở, đã có runtime cài đặt, và WinNest đã loại trừ macOS không hỗ trợ (REQ-001), thiếu Rosetta 2 (REQ-003) và thiếu thư viện bắt buộc (REQ-014), WinNest SHALL chạy kiểm tra nhanh gồm: (a) các file bắt buộc của runtime có mặt, và (b) lệnh xem phiên bản Wine chạy thành công trong thời hạn NFR-07.
+
+WHEN kiểm tra nhanh lỗi, Wine không khởi động được, hoặc người dùng yêu cầu, và WinNest đã loại trừ ba nguyên nhân trên, WinNest SHALL kiểm tra toàn vẹn đầy đủ: mọi file bắt buộc của runtime có mặt và các file đã cài khớp thông tin toàn vẹn ghi lúc cài.
+
+IF kiểm tra toàn vẹn đầy đủ lỗi, THEN WinNest SHALL coi runtime là bị hỏng và xử lý theo REQ-016.
+
+IF kiểm tra nhanh lỗi nhưng kiểm tra toàn vẹn đầy đủ đạt, THEN WinNest SHALL báo "Wine không khởi động được", cho người dùng xem log, thử lại, cài lại thủ công, hoặc rollback theo REQ-019 nếu có bản cũ dùng được, và SHALL không tự xóa hay tự tải lại runtime.
+
+### REQ-021: Giới hạn tần suất từ máy chủ tải
+
+IF máy chủ trả HTTP 429, hoặc HTTP 403 kèm dấu hiệu rõ là giới hạn tần suất (ví dụ header Retry-After hoặc số lượt còn lại bằng 0), và thời gian chờ máy chủ báo không quá 60 giây, THEN WinNest SHALL coi đây là lỗi tạm thời, chờ đúng thời gian máy chủ báo với đếm ngược và nút hủy giống REQ-010, rồi thử lại, và tính lần thử này vào giới hạn 3 lần thử của lượt hiện tại. WHEN người dùng hủy trong thời gian chờ này, WinNest SHALL dừng thử lại tự động và hiển thị nút "Thử lại". IF lỗi giới hạn tần suất yêu cầu chờ quá 60 giây hoặc không xác định được thời gian chờ, THEN WinNest SHALL không tự thử lại, báo người dùng thời điểm có thể thử lại khi biết, và hiển thị nút "Thử lại".
+
+### REQ-022: Cài đặt runtime và xử lý cài đặt thất bại
+
+WHEN file tải về khớp SHA-256 (REQ-013), WinNest SHALL cài runtime từ file đó và chỉ đánh dấu runtime là sẵn sàng sau khi cài xong.
+
+WHEN cài đặt thành công, WinNest SHALL ghi thông tin toàn vẹn các file đã cài (dùng cho REQ-020) và xóa file tải về.
+
+IF cài đặt thất bại, THEN WinNest SHALL không đánh dấu runtime là sẵn sàng, xóa phần cài dở, báo lỗi kèm nguyên nhân, cho phép người dùng cài lại, giữ nguyên dữ liệu người dùng (định nghĩa ở mục 5) và các runtime cũ đang chạy được, không tự cài lại, và không tính lần thất bại này vào giới hạn 3 lần thử tải.
+
+WHEN người dùng cài lại sau khi cài đặt thất bại, WinNest SHALL cài từ file tải về đã giữ lại mà không tải lại. IF file tải về đã giữ không còn khớp SHA-256, THEN WinNest SHALL xóa file đó và yêu cầu tải lại theo REQ-006.
 
 ---
 
@@ -116,7 +140,11 @@ The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ và chuy�
 | NFR-05 | Địa chỉ tải có thể thay đổi | Không hardcode trong code; thay đổi được mà không build lại app |
 | NFR-06 | Log rotation | Tổng dung lượng log bị giới hạn; giá trị cụ thể xác định khi thử thực tế |
 
+| NFR-07 | Thời hạn lệnh xem phiên bản Wine khi kiểm tra nhanh | Tối đa 30 giây (giá trị tạm) |
+
 > NFR-06: giá trị giới hạn log rotation là giá trị ban đầu, sẽ điều chỉnh sau khi đo thực tế qua `/sdd-update`.
+>
+> NFR-07: 30 giây là giá trị tạm, sẽ đo trên máy thật và điều chỉnh qua `/sdd-update` nếu cần.
 
 ---
 
@@ -126,8 +154,10 @@ The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ và chuy�
 
 **WineRuntimeRecord** — một bản ghi cho mỗi phiên bản Wine được quản lý:
 - Phiên bản (version string)
-- Trạng thái: đang dùng / đang tải / sẵn có / bị giữ để rollback
+- Trạng thái: đang dùng / đang tải / đang cài (chưa sẵn sàng) / sẵn có / bị giữ để rollback
 - SHA-256 đã ghim
+- Dung lượng tải và dung lượng sau khi giải nén đã ghim (đo trên bản thật, dùng cho REQ-004, REQ-005)
+- Thông tin toàn vẹn các file đã cài, ghi lúc cài (dùng cho REQ-020)
 - Địa chỉ tải
 - Phiên bản macOS tối thiểu và danh sách phiên bản nhóm đã thử
 - Danh sách thư viện bắt buộc và thư viện phụ (phân loại xác định khi thử thực tế)
@@ -144,6 +174,13 @@ The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ và chuy�
 - Biến môi trường đã đặt (đã mask secret nếu có)
 - stdout + stderr của Wine
 
+**Dữ liệu người dùng** — phạm vi được bảo vệ trong REQ-016, REQ-019 và REQ-022:
+- Mọi prefix/bottle, gồm phần mềm Windows đã cài và file người dùng tạo trong đó
+- Cấu hình của WinNest và cấu hình của từng app
+- Log
+
+Runtime Wine và file tải về không phải dữ liệu người dùng; WinNest được phép xóa và tải lại.
+
 ---
 
 ## 6. Error Handling
@@ -154,13 +191,22 @@ The WinNest runtime manager SHALL cho phép giữ lại bản Wine cũ và chuy�
 | Rosetta 2 thiếu — cài thất bại hoặc từ chối | Hướng dẫn thủ công, dừng | Không |
 | Dung lượng đĩa không đủ | Báo ngay, nêu số cụ thể | Không (REQ-012) |
 | File không tìm thấy trên server | Báo ngay | Không (REQ-012) |
+| Máy chủ từ chối truy cập (401, hoặc 403 không phải giới hạn tần suất) | Báo ngay, nêu nguyên nhân | Không (REQ-012) |
+| Giới hạn tần suất (429, hoặc 403 có dấu hiệu rõ), chờ ≤ 60 giây | Chờ đúng thời gian máy chủ báo (đếm ngược, hủy được) rồi thử lại; hủy → dừng, hiện nút "Thử lại" | Có, tính vào 3 lần thử (REQ-021) |
+| Giới hạn tần suất, chờ > 60 giây hoặc không rõ thời gian chờ | Báo thời điểm thử lại nếu biết, hiện nút "Thử lại" | Không (REQ-021) |
 | Mất kết nối tạm thời / timeout | Thử lại tối đa 3 lần, chờ 5/10/20 giây | Có (REQ-010) |
 | Hết 3 lần thử | Dừng, hiện nút "Thử lại" | Người dùng khởi động lại |
-| Checksum không khớp | Xóa file, báo lỗi dễ hiểu, tính vào giới hạn thử | Có (REQ-013) |
+| Checksum không khớp | Xóa file, báo file tải về bị lỗi và sẽ tải lại, chờ 5/10/20 giây (đếm ngược, hủy được), tải lại từ đầu, tính vào giới hạn 3 lần thử | Có (REQ-013) |
 | File đổi khi resume | Xóa phần dở, tải lại từ đầu | Có (REQ-008) |
 | Thư viện bắt buộc thiếu | Chặn, hướng dẫn cài, nút kiểm tra lại | Không (người dùng cài rồi nhấn kiểm tra lại) |
 | Thư viện phụ thiếu | Cảnh báo, ghi log, tiếp tục | Không |
 | Wine không khởi động | Thông báo lỗi, chỉ dẫn bước tiếp theo | Không |
+| Địa chỉ tải thiếu hoặc không hợp lệ | Không tải, báo cấu hình tải không hợp lệ | Không (REQ-006) |
+| Kiểm tra nhanh lỗi, toàn vẹn đầy đủ đạt | Báo "Wine không khởi động được"; cho xem log, thử lại, cài lại thủ công, rollback nếu có bản cũ | Không (REQ-020) |
+| Cài đặt thất bại | Không đánh dấu sẵn sàng, xóa phần cài dở, báo nguyên nhân, cho cài lại từ file đã giữ; giữ dữ liệu người dùng và runtime cũ | Không, không tính vào 3 lần thử tải (REQ-022) |
+| Runtime đã cài bị hỏng (kiểm tra toàn vẹn đầy đủ lỗi, REQ-020) | Báo người dùng, cho tải lại, giữ nguyên dữ liệu người dùng | Không (người dùng quyết định tải lại) |
+| Ghi log thất bại | Tiếp tục chạy, hiện cảnh báo | Không |
+| Rollback thất bại | Không chạy runtime lỗi, báo rõ, cho tải lại bản cũ, không xóa dữ liệu người dùng | Không (người dùng quyết định tải lại) |
 
 Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack trace, đường dẫn hệ thống nội bộ hoặc thông tin kỹ thuật thô (theo ENG-02, SEC-01).
 
@@ -173,20 +219,35 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 | AC-01 | macOS thấp hơn tối thiểu → chặn và nêu phiên bản tối thiểu | REQ-001 |
 | AC-02 | macOS đạt tối thiểu nhưng chưa thử → cảnh báo, người dùng quyết | REQ-002 |
 | AC-03 | Apple Silicon thiếu Rosetta → thử cài tự động; thất bại/từ chối → hướng dẫn thủ công | REQ-003 |
-| AC-04 | Dung lượng hiển thị trước khi tải; thiếu chỗ → báo rõ, không tải | REQ-004, REQ-005 |
+| AC-04 | Dung lượng tải và dung lượng sau giải nén (giá trị ghim) hiển thị trước khi tải; thiếu chỗ → báo rõ, không tải | REQ-004, REQ-005 |
 | AC-05 | Tiến trình tải hiển thị; hủy được bất kỳ lúc nào | REQ-006 |
-| AC-06 | Mất mạng 30 giây → tự thử lại tối đa 3 lần, đếm ngược hiển thị, hủy được | REQ-007, REQ-010 |
+| AC-06 | Mất mạng 30 giây → tự thử lại tối đa 3 lần, đếm ngược hiển thị; hủy → dừng thử lại tự động, hiện nút "Thử lại" | REQ-007, REQ-010 |
 | AC-07 | Hết 3 lần → dừng, hiện nút "Thử lại"; bấm nút → bắt đầu lượt mới | REQ-011 |
-| AC-08 | Lỗi không thể tự hết (thiếu dung lượng, không tìm thấy file) → báo ngay, không thử lại | REQ-012 |
-| AC-09 | Checksum không khớp → xóa file, báo lỗi, tính vào giới hạn thử | REQ-013 |
+| AC-08 | Lỗi không thể tự hết (thiếu dung lượng, không tìm thấy file, 401, 403 không phải giới hạn tần suất) → báo ngay, không thử lại | REQ-012 |
+| AC-09 | Checksum không khớp → xóa file, báo lỗi, chờ 5/10/20 giây có đếm ngược và hủy được, tải lại từ đầu, tính vào giới hạn 3 lần thử; hết giới hạn → hiện nút "Thử lại" | REQ-013, REQ-011 |
 | AC-10 | Đóng app giữa chừng → lần sau mở lại tải tiếp hoặc tải lại từ đầu theo REQ-008 | REQ-009, REQ-008 |
 | AC-11 | Thư viện bắt buộc thiếu → chặn, hướng dẫn cài, nút kiểm tra lại; không yêu cầu terminal | REQ-014 |
 | AC-12 | Thư viện phụ thiếu → cảnh báo, ghi log, vẫn chạy được | REQ-015 |
 | AC-13 | Lần sau mở WinNest không cần mạng, chạy được Notepad có trong Wine | REQ-016, REQ-017 |
 | AC-14 | Chạy được Notepad++ | REQ-016, REQ-017 |
 | AC-15 | Log mỗi phiên chạy có đủ thông tin; rotation hoạt động | REQ-018 |
-| AC-16 | Có thể giữ bản Wine cũ và chuyển về dùng | REQ-019 |
+| AC-16 | Có thể giữ bản Wine cũ; người dùng tự chọn chuyển về bản cũ | REQ-019 |
 | AC-17 | Địa chỉ tải thay đổi được mà không build lại app | NFR-05 |
+| AC-18 | Runtime đã cài bị hỏng → báo người dùng, cho tải lại; dữ liệu người dùng còn nguyên | REQ-016 |
+| AC-19 | Ghi log thất bại → vẫn chạy tiếp, hiện cảnh báo | REQ-018 |
+| AC-20 | Rollback thất bại → không chạy runtime lỗi, báo rõ, cho tải lại bản cũ; dữ liệu người dùng không bị xóa | REQ-019 |
+| AC-21 | Mỗi lần mở app có kiểm tra nhanh (file bắt buộc có mặt, lệnh xem phiên bản thành công trong 30 giây); kiểm tra nhanh lỗi → kiểm tra toàn vẹn đầy đủ; toàn vẹn đầy đủ lỗi (thiếu file hoặc file bị sửa) → runtime hỏng, chuyển sang AC-18 | REQ-020, NFR-07 |
+| AC-22 | Thiếu Rosetta, thiếu thư viện bắt buộc hoặc macOS không hỗ trợ → báo theo REQ tương ứng, không chạy kiểm tra runtime và không coi là runtime hỏng | REQ-020 |
+| AC-23 | Người dùng yêu cầu kiểm tra → chạy kiểm tra toàn vẹn đầy đủ | REQ-020 |
+| AC-24 | 429 hoặc 403 có Retry-After ≤ 60 giây → chờ đúng thời gian, có đếm ngược và nút hủy, rồi thử lại, tính vào 3 lần thử | REQ-021 |
+| AC-25 | Giới hạn tần suất với thời gian chờ > 60 giây hoặc không rõ → không tự thử lại, báo thời điểm nếu biết, hiện nút "Thử lại" | REQ-021 |
+| AC-26 | Người dùng hủy trong lúc chờ giới hạn tần suất → dừng thử lại tự động, hiện nút "Thử lại" | REQ-021 |
+| AC-27 | Địa chỉ tải thiếu hoặc không hợp lệ → không tải, báo cấu hình không hợp lệ, không tự thử lại | REQ-006 |
+| AC-28 | Kiểm tra nhanh lỗi nhưng toàn vẹn đầy đủ đạt → báo "Wine không khởi động được", có xem log, thử lại, cài lại thủ công, rollback nếu có bản cũ; runtime không bị xóa hay tự tải lại | REQ-020 |
+| AC-29 | Bản đang dùng lỗi và có bản cũ dùng được → WinNest đề nghị quay về; không tự rollback | REQ-019 |
+| AC-30 | Cài đặt thất bại → runtime không được đánh dấu sẵn sàng, phần cài dở bị xóa, báo nguyên nhân; dữ liệu người dùng và runtime cũ còn nguyên; không tự cài lại; số lần thử tải không đổi | REQ-022 |
+| AC-31 | Cài lại sau thất bại dùng file đã giữ, không tải lại; file không còn khớp SHA-256 → xóa và yêu cầu tải lại | REQ-022 |
+| AC-32 | Cài đặt thành công → ghi thông tin toàn vẹn và xóa file tải về | REQ-022 |
 
 ---
 
@@ -197,10 +258,28 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 - Giao diện quản lý bottle.
 - Hỗ trợ D3DMetal / Apple Game Porting Toolkit.
 - Phân loại cụ thể thư viện nào bắt buộc / phụ (xác định khi thử thực tế, trước PLAN).
-- Xác nhận GitHub Releases hỗ trợ ETag, Last-Modified và HTTP range request (kiểm chứng trước PLAN — V5 theo gate RFC-001).
+- Xác nhận GitHub Releases hỗ trợ ETag, Last-Modified và HTTP range request, cùng hành vi giới hạn tần suất thực tế (mã 429/403, header Retry-After và số lượt còn lại) cho REQ-021 (kiểm chứng trước PLAN — V5 theo gate RFC-001).
 - Mac Intel: chưa có máy thử, deferred.
 - Giá trị giới hạn log rotation cụ thể (đo sau bản thử đầu).
 - Giá trị ngưỡng dung lượng tải chấp nhận được (đo sau bản thử đầu).
+- Danh sách file bắt buộc của runtime dùng cho REQ-020 (xác định ở PLAN dựa trên bản Wine thật).
+- Giá trị dung lượng tải và dung lượng sau giải nén ghim trong WinNest (đo trên bản thật, không tự đoán).
+
+---
+
+## 9. Ghi chú chuyển cho PLAN
+
+Các điểm chi tiết kỹ thuật dưới đây không đổi hành vi đã nêu trong SPEC; PLAN phải giải quyết và ghi evidence.
+
+- Tiêu chí "bản cũ dùng được" cho REQ-019 (ví dụ: bản cũ qua được kiểm tra toàn vẹn đầy đủ của REQ-020).
+- Log nào người dùng được xem trong nhánh "kiểm tra nhanh lỗi, toàn vẹn đầy đủ đạt" của REQ-020: log của lần kiểm tra hay log phiên chạy theo REQ-018.
+- Phát hiện và dọn phần cài dở sau mất điện hoặc thoát đột ngột ở lần mở tiếp theo; cách cài đặt nguyên tử cho REQ-022.
+- Hành vi khi bản phát hành thiếu giá trị ghim (dung lượng, SHA-256): đây là lỗi quy trình release, cần chặn trước khi phát hành.
+- Thứ tự kiểm tra REQ-001, REQ-003, REQ-014 trước REQ-020 khi mở app.
+- Danh sách tín hiệu giới hạn tần suất cho REQ-021 sau khi kiểm chứng V5.
+- Nguồn file cho "cài lại thủ công" ở REQ-020: file tải về đã bị xóa sau khi cài thành công (REQ-022), nên cài lại cần tải lại và cần mạng; PLAN ghi rõ luồng này.
+- Xử lý khi cài đặt xong nhưng ghi thông tin toàn vẹn (REQ-022) thất bại; runtime khi đó không kiểm chứng được bằng REQ-020.
+- Xử lý khi không lưu được phần đã tải lúc hủy hoặc đóng app (REQ-009); mặc định an toàn là tải lại từ đầu theo REQ-008.
 
 ---
 
@@ -217,7 +296,7 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 
 | Scenario | Tác động | Disposition |
 | :--- | :--- | :--- |
-| Người dùng bị mất điện giữa chừng khi cài (giải nén) | Cài dở, Wine runtime không dùng được | REQ-013 + REQ-016 bao: checksum toàn file trước khi cài; nếu chưa cài xong thì runtime chưa sẵn sàng. Chi tiết cài đặt atomic là concern của PLAN. |
+| Người dùng bị mất điện giữa chừng khi cài (giải nén) | Cài dở, Wine runtime không dùng được | REQ-013 + REQ-022 bao: checksum toàn file trước khi cài; runtime chỉ được đánh dấu sẵn sàng sau khi cài xong; file tải về được giữ để cài lại. Cách dọn phần cài dở ở lần mở sau ghi ở mục 9 cho PLAN. |
 | Checksum ghim trong app bị sai do lỗi publish | Người dùng không tải được dù file đúng | Rủi ro quy trình release; không phải behavior của feature. Ghi vào constraint release. |
 | File tải về đúng checksum nhưng Wine bị nhiễm độc từ nguồn Gcenx | Wine chạy code độc hại | Rủi ro chuỗi cung ứng ngoài phạm vi feature; phụ thuộc vào uy tín Gcenx và quy trình verify của nhóm khi ghim bản. Ghi như assumption đã chấp nhận. |
 | Server GitHub Releases trả 200 thay vì 206 khi range request | Resume không hoạt động, tải lại từ đầu | REQ-008 bao: fallback tải lại từ đầu. Không là lỗi — chỉ kém tối ưu. |
@@ -229,17 +308,17 @@ Mọi thông báo lỗi hiển thị cho người dùng SHALL không lộ stack 
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/embed-wine/SPEC.md` v1.0.0 (tạo lần đầu)
+- Scope: `.sdd/features/embed-wine/SPEC.md` v1.0.0 DRAFT (đã sửa REQ-012, REQ-013, REQ-016, REQ-018, REQ-019; thêm REQ-020, REQ-021 và định nghĩa dữ liệu người dùng; chốt nội dung kiểm tra nhanh và NFR-07; thêm đếm ngược và nút hủy cho REQ-021; xử lý lint L-01, L-02, W-01 đến W-08; thêm REQ-022 và mục 9; cập nhật Error Handling, Acceptance Criteria theo câu trả lời Human ngày 2026-12-04)
 - Recommendation: Review và approve SPEC này; sau approval chạy `/sdd-review --feature=embed-wine --artifact=spec --status=APPROVED --decision="..." --reviewer="..." --follow-up="/sdd-plan --feature=embed-wine"`. Lưu ý: PLAN bị block cho đến khi V5 (GitHub ETag/range) và phân loại thư viện được kiểm chứng (đều ghi trong Out of Scope).
-- Evidence: CONTEXT.md APPROVED; clarification câu A và B đã có câu trả lời Human; RFC-001 APPROVED; CONSTITUTION.md v2.0.0; 19 requirements EARS, 17 acceptance criteria, adversarial pass ghi 6 scenario.
-- Risks and assumptions: Giá trị log rotation và ngưỡng dung lượng deferred — sẽ điều chỉnh qua `/sdd-update`. Phân loại thư viện bắt buộc/phụ chưa xác định — PLAN không được tự phân loại. Chuỗi cung ứng Wine phụ thuộc quy trình verify của nhóm khi ghim bản.
+- Evidence: CONTEXT.md APPROVED; clarification câu A và B đã có câu trả lời Human; RFC-001 APPROVED; CONSTITUTION.md v2.0.0; 22 requirements EARS, 32 acceptance criteria, adversarial pass ghi 6 scenario.
+- Risks and assumptions: Giá trị log rotation và ngưỡng dung lượng deferred — sẽ điều chỉnh qua `/sdd-update`. Phân loại thư viện bắt buộc/phụ chưa xác định — PLAN không được tự phân loại. Chuỗi cung ứng Wine phụ thuộc quy trình verify của nhóm khi ghim bản. Hành vi giới hạn tần suất thực tế của GitHub Releases chưa kiểm chứng (V5).
 - Alternatives considered: Tách thành hai SPEC (tải vs. khởi chạy) — không chọn vì phạm vi vừa trong 300 dòng và hai phần có dependency chặt.
 - Required human decision: Approve SPEC hoặc REVISE với chỗ cần sửa.
 
 ## Human Final Review
 
-- Status: PENDING
-- Decision:
-- Reviewer:
-- Reviewed at:
-- Follow-up:
+- Status: APPROVED
+- Decision: Duyệt và khóa SPEC. W-09 chấp nhận để mở, chốt danh sách dấu hiệu giới hạn tần suất khi kiểm chứng V5 trước PLAN. V5 và phân loại thư viện phải xong trước PLAN
+- Reviewer: nang
+- Reviewed at: 2026-12-04T02:47:45+07:00
+- Follow-up: Lập Architecture Profile Swift, kiểm chứng V1 V4 V5 và phân loại thư viện, rồi /sdd-plan --feature=embed-wine
