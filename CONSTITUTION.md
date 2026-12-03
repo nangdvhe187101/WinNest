@@ -1,6 +1,6 @@
 # PROJECT CONSTITUTION — WinNest
 
-# Version: 2.0.0 (LOCKED)
+# Version: 2.1.0 (LOCKED)
 # Status: APPROVED — Requires RFC Process to Modify
 # Owner: Tech Lead & Architecture Board (@arch-board)
 
@@ -82,6 +82,13 @@ Tiêu chuẩn code quality và bảo trì. Exception cần được nêu trong r
 ### ENG-03: Evidence-Based Verification
 
 - **Rule**: Chỉ chạy test, lint, typecheck, build, security scan hoặc migration command vừa có `APPROVED` binding vừa có repository/CI evidence trong Architecture Profile.
+- **Rule (ngoại lệ khởi tạo)**: Khi repository chưa có manifest của ngôn ngữ đã bind trong Architecture Profile, đúng một task khởi tạo — task tạo manifest đầu tiên của repository, đã được Human duyệt trong `TASKS.md` — được phép:
+  1. chạy lệnh đã có binding `APPROVED` mà evidence trong Architecture Profile lấy từ package thử ngoài repository;
+  2. chạy lệnh đang `UNVERIFIED` chỉ khi lệnh đó được liệt kê đích danh (đúng chuỗi lệnh) cả trong Architecture Profile lẫn trong task đã duyệt, và chỉ để thu evidence.
+
+  Ngoại lệ không áp dụng cho lệnh ký, notarize, deploy, publish và migration. CI vẫn theo rule đầu tiên. Ngoại lệ không cho Agent cài công cụ hay package; việc cài đặt theo `AGENTS.md` mục 3.
+
+  Kết quả thật của từng lệnh (đạt hoặc lỗi: lệnh, exit code, tóm tắt output, môi trường) phải ghi vào Architecture Profile. Profile trở về `PENDING HUMAN REVIEW`, và không task nào khác được bắt đầu cho tới khi Human duyệt lại profile. Ngoại lệ hết hiệu lực khi repository đã có manifest và chỉ dùng một lần cho mỗi repository.
 - **Rule**: Không thay bằng `npm`, `pnpm`, `yarn`, framework command hoặc test filter suy đoán.
 - **Rule**: `N/A` chỉ hợp lệ khi check không áp dụng, ví dụ core-only template chưa có executable behavior/command; phải ghi lý do.
 
@@ -111,11 +118,16 @@ Trước khi báo hoàn thành task, Agent phải kiểm tra:
 6. [ ] Business method có `@ears .sdd/features/{slug}/SPEC.md#REQ-XXX` (`ENG-01`).
 7. [ ] Error boundary không leak sensitive detail; HTTP mapping, nếu có, khớp `ENG-02`.
 8. [ ] Architecture Profile, Shadow Plan và Human Final Review đã `APPROVED` trước technical execution.
-9. [ ] Đã chạy exact approved verification command hoặc ghi `N/A` với lý do hợp lệ (`ENG-03`).
+9. [ ] Đã chạy exact approved verification command, hoặc lệnh thuộc ngoại lệ khởi tạo của `ENG-03` với kết quả đã ghi vào Architecture Profile, hoặc ghi `N/A` với lý do hợp lệ (`ENG-03`).
 
 ---
 
 ## Changelog
+
+### v2.1.0 (2026-12-04)
+
+- `ENG-03`: thêm ngoại lệ khởi tạo hẹp — chỉ task tạo manifest đầu tiên khi repository chưa có manifest, dùng một lần; được chạy lệnh `APPROVED` có evidence từ package thử và lệnh `UNVERIFIED` liệt kê đích danh để thu evidence; không gồm ký, notarize, deploy, publish, migration; kết quả ghi vào Architecture Profile và Human duyệt lại trước task khác. Approved theo RFC-002.
+- Mục 9 AI Agent Self-Check Protocol: nhắc tới ngoại lệ khởi tạo của `ENG-03`. Approved theo RFC-002.
 
 ### v2.0.0 (2026-12-04)
 

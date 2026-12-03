@@ -16,7 +16,7 @@
 
 | Feature slug | Tên feature | Owner | Status | Path |
 | :--- | :--- | :--- | :--- | :--- |
-| `embed-wine` | Nhúng Wine runtime — chạy phần mềm Windows trên macOS | Human project owner | SPEC v1.1.0 APPROVED & LOCKED (24 REQ); báo cáo kiểm chứng APPROVED; PLAN chưa tạo — chờ RFC-002 (PROPOSED) và Architecture Profile Swift (DRAFT) | `.sdd/features/embed-wine/` |
+| `embed-wine` | Nhúng Wine runtime — chạy phần mềm Windows trên macOS | Human project owner | SPEC v1.1.0 APPROVED & LOCKED (24 REQ); báo cáo kiểm chứng APPROVED; Architecture Profile Swift APPROVED (RFC-002 APPROVED, Constitution v2.1.0; thêm binding `/usr/bin/tar`, `softwareupdate`); PLAN v1.0.0 APPROVED; TASKS v1.0.0 APPROVED (22 task); chưa task nào chạy — T001 chờ duyệt `agents-edit.md` (peer review) và cài XcodeGen | `.sdd/features/embed-wine/` |
 
 ## Cấu trúc feature
 
