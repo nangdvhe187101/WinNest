@@ -1,6 +1,6 @@
 # RFC-002 — Ngoại lệ khởi tạo cho ENG-03
 
-- Status: PROPOSED
+- Status: APPROVED
 - Type: Bổ sung ngoại lệ hẹp (Layer 3 — Engineering Standards)
 - Constitution version target: 2.0.0 → 2.1.0
 - Author: Agent (proposal only)
@@ -96,8 +96,8 @@ Rollback: nếu ngoại lệ gây vấn đề, tạo RFC mới bỏ rule ngoại
 
 ## Human Final Review
 
-- Status: PENDING
-- Decision:
-- Reviewer:
-- Reviewed at:
-- Follow-up:
+- Status: APPROVED
+- Decision: Approve RFC-002 — Ngoại lệ khởi tạo cho ENG-03. Đồng bộ §2.1 và §2.2 vào CONSTITUTION.md v2.1.0.
+- Reviewer: nang (Human, lệnh `/sdd-rfc --approve=RFC-002`)
+- Reviewed at: 2026-12-04T03:58:03+07:00
+- Follow-up: Thực hiện Migration Plan bước 2–6: sửa mục 3.1 và 4 của `.sdd/architecture-profile.md`, cập nhật 3 skill, Human cài XcodeGen, rồi duyệt profile.

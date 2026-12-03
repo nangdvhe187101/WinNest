@@ -140,10 +140,38 @@
 - Residual blocker: PLAN chờ RFC-002 và Architecture Profile được duyệt
 - Sync-back decision: Không cần `/sdd-trace`; chưa có artifact downstream
 
+## SDD SYNC — lượt 6 (2026-12-04)
+
+- Feature: embed-wine
+- Reason: RFC-002 va Architecture Profile APPROVED
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: embed-wine
+- Owner: Human project owner
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `.sdd/rfcs/RFC-002-ngoai-le-khoi-tao-eng-03.md` `APPROVED` (nang, 2026-12-04T03:58:03+07:00); `CONSTITUTION.md` v2.1.0; `.sdd/architecture-profile.md` `Status: APPROVED`, Human Final Review `APPROVED` (nang, 2026-12-04T04:00:30+07:00), ba lệnh swift `APPROVED`
+- Unresolved decision: none cho registry; XcodeGen, `xcodebuild`, CI macOS, `codesign`, `notarytool` vẫn UNVERIFIED
+- Next trace/sync step: `/sdd-plan --feature=embed-wine`
+
+## Action Record — sync-embed-wine-6
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync --feature=embed-wine --reason="RFC-002 va Architecture Profile APPROVED"`; sửa dòng registry trong `.sdd/README.md`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: RFC-002 và Architecture Profile đã `APPROVED` trước action
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status của `embed-wine` ghi profile APPROVED và sẵn sàng `/sdd-plan`; `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: none cho PLAN
+- Sync-back decision: Không cần `/sdd-trace`; sync lại sau khi PLAN được tạo
+
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `embed-wine` (lượt 1 đến 5)
-- Recommendation: Chấp nhận dòng registry mới (SPEC v1.1.0 và báo cáo kiểm chứng APPROVED; PLAN chờ RFC-002 và Architecture Profile).
+- Scope: registry sync cho `embed-wine` (lượt 1 đến 6)
+- Recommendation: Chấp nhận dòng registry mới (SPEC v1.1.0, báo cáo kiểm chứng, RFC-002 và Architecture Profile APPROVED; sẵn sàng `/sdd-plan`).
 - Evidence: Header và review block của `CONTEXT.md`, `SPEC.md` tại thời điểm từng lượt sync.
 - Risks and assumptions: Dòng registry phải sync lại khi PLAN được tạo hoặc SPEC đổi qua `/sdd-update`.
 - Alternatives considered: Giữ trạng thái cũ; không chọn vì sai với evidence.
