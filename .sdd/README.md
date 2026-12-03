@@ -16,7 +16,7 @@
 
 | Feature slug | Tên feature | Owner | Status | Path |
 | :--- | :--- | :--- | :--- | :--- |
-| *(Chưa có feature)* | Chạy `/sdd-context --feature=<slug>` để khởi tạo. | — | — | `.sdd/features/` |
+| `embed-wine` | Nhúng Wine runtime — chạy phần mềm Windows trên macOS | Human project owner | CONTEXT APPROVED; SPEC v1.0.0 DRAFT — PENDING HUMAN REVIEW | `.sdd/features/embed-wine/` |
 
 ## Cấu trúc feature
 
