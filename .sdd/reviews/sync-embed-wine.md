@@ -56,10 +56,94 @@
 - Residual blocker: none cho registry
 - Sync-back decision: Không cần `/sdd-trace`; chưa có artifact downstream
 
+## SDD SYNC — lượt 3 (2026-12-04)
+
+- Feature: embed-wine
+- Reason: SPEC v1.1.0 cho review lai
+- Contract: N/A (registry-only; REQ-023 không khai báo shared/public contract, `.sdd/shared_context.md` không đổi)
+- Producer: embed-wine
+- Owner: Human project owner
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `SPEC.md` header `Version: 1.1.0 (DRAFT)`, `Status: DRAFT`; Human Final Review `PENDING`; REQ-001..REQ-023; Change Impact Record trong SPEC; lint lượt 3 PASS (`.sdd/reviews/lint-embed-wine.md`)
+- Unresolved decision: Human review SPEC v1.1.0; W-10 (tải lại runtime khi macOS thấp hơn mức bản ghim yêu cầu); Architecture Profile chưa duyệt
+- Next trace/sync step: N/A (chưa có PLAN, TASKS, code hoặc test)
+
+## Action Record — sync-embed-wine-3
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync --feature=embed-wine --reason="SPEC v1.1.0 cho review lai"`; sửa dòng registry trong `.sdd/README.md`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: Yêu cầu sync trực tiếp của Human ngày 2026-12-04; không ghi shared contract nên không cần checkpoint contract
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status của `embed-wine` đổi từ SPEC v1.0.0 APPROVED & LOCKED sang SPEC v1.1.0 DRAFT chờ review lại; `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: SPEC v1.1.0 chưa duyệt nên PLAN vẫn bị chặn
+- Sync-back decision: Không cần `/sdd-trace`; chưa có artifact downstream. Sync lại sau khi Human duyệt SPEC v1.1.0
+
+## SDD SYNC — lượt 4 (2026-12-04)
+
+- Feature: embed-wine
+- Reason: SPEC v1.1.0 APPROVED, 24 REQ
+- Contract: N/A (registry-only; SPEC không khai báo shared/public contract, `.sdd/shared_context.md` không đổi)
+- Producer: embed-wine
+- Owner: Human project owner
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `SPEC.md` header `Status: APPROVED & LOCKED`, version 1.1.0; Human Final Review `APPROVED` (nang, 2026-12-04T03:45:04+07:00); REQ-001..REQ-024; lint lượt 4 PASS
+- Unresolved decision: Báo cáo kiểm chứng và Architecture Profile chưa duyệt; W-09, W-13 đến W-16 để PLAN
+- Next trace/sync step: N/A (chưa có PLAN, TASKS, code hoặc test)
+
+## Action Record — sync-embed-wine-4
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync --feature=embed-wine --reason="SPEC v1.1.0 APPROVED, 24 REQ"`; sửa dòng registry trong `.sdd/README.md`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: SPEC v1.1.0 Human Final Review `APPROVED` (đã có trước action)
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status của `embed-wine` đổi thành SPEC v1.1.0 APPROVED & LOCKED (24 REQ); `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: PLAN chờ duyệt báo cáo kiểm chứng và Architecture Profile
+- Sync-back decision: Không cần `/sdd-trace`; chưa có artifact downstream
+
+## SDD SYNC — lượt 5 (2026-12-04)
+
+- Feature: embed-wine
+- Reason: SPEC v1.1.0 va bao cao kiem chung APPROVED; RFC-002 PROPOSED; profile DRAFT
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: embed-wine
+- Owner: Human project owner
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `SPEC.md` v1.1.0 `APPROVED & LOCKED` (nang, 2026-12-04T03:45:04+07:00); `.sdd/reviews/verify-embed-wine-2026-12-04.md` Human Final Review `APPROVED` (nang, 2026-12-04T03:46:46+07:00); `.sdd/rfcs/RFC-002-ngoai-le-khoi-tao-eng-03.md` `PROPOSED`, review `PENDING`; `.sdd/architecture-profile.md` `Status: DRAFT`, review `PENDING`
+- Unresolved decision: Duyệt RFC-002 (`/sdd-rfc --approve=RFC-002`), rồi duyệt Architecture Profile; V5 đo lại trên release của WinNest; font khó đọc và exit code Notepad chưa kiểm chứng
+- Next trace/sync step: N/A (chưa có PLAN, TASKS, code hoặc test)
+
+## Action Record — sync-embed-wine-5
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync --feature=embed-wine --reason="SPEC v1.1.0 va bao cao kiem chung APPROVED; RFC-002 PROPOSED; profile DRAFT"`; sửa dòng registry trong `.sdd/README.md`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: SPEC v1.1.0 và báo cáo kiểm chứng đã `APPROVED` trước action
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status của `embed-wine` thêm "báo cáo kiểm chứng APPROVED" và lý do chặn PLAN mới (RFC-002 PROPOSED, profile DRAFT); `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: PLAN chờ RFC-002 và Architecture Profile được duyệt
+- Sync-back decision: Không cần `/sdd-trace`; chưa có artifact downstream
+
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `embed-wine` (lượt 1 và lượt 2)
-- Recommendation: Chấp nhận dòng registry mới (SPEC APPROVED & LOCKED); tiếp theo lập Architecture Profile Swift.
+- Scope: registry sync cho `embed-wine` (lượt 1 đến 5)
+- Recommendation: Chấp nhận dòng registry mới (SPEC v1.1.0 và báo cáo kiểm chứng APPROVED; PLAN chờ RFC-002 và Architecture Profile).
 - Evidence: Header và review block của `CONTEXT.md`, `SPEC.md` tại thời điểm từng lượt sync.
 - Risks and assumptions: Dòng registry phải sync lại khi PLAN được tạo hoặc SPEC đổi qua `/sdd-update`.
 - Alternatives considered: Giữ trạng thái cũ; không chọn vì sai với evidence.
