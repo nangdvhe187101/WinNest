@@ -16,7 +16,7 @@ Dùng `PLAN.md` đã approved để tạo `.sdd/features/{feature-slug}/TASKS.md
 
 ## Required contract and Architecture Profile gate
 
-Read AI Review Protocol, Intent Packet, Methodology Profile, Feature Lock, Plan consistency map, shared-contract impact, `.sdd/shared_context.md` and Architecture Profile. Tasks only implement locked scope. Each task must use approved exact paths, package/config/migration choices and exact verification command; do not substitute guessed commands. Missing binding or command blocks Tasks.
+Read AI Review Protocol, Intent Packet, Methodology Profile, Feature Lock, Plan consistency map, shared-contract impact, `.sdd/shared_context.md` and Architecture Profile. Tasks only implement locked scope. Each task must use approved exact paths, package/config/migration choices and exact verification command; do not substitute guessed commands. Missing binding or command blocks Tasks. The only exception is the bootstrap exception in `CONSTITUTION.md` `ENG-03` (RFC-002), applied exactly as written there: one task that creates the repository's first manifest; every other task is `blockedBy` it and starts only after the Human re-approves the profile. Do not extend the exception.
 
 ## Task sizing
 

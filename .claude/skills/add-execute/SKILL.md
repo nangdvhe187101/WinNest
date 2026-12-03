@@ -43,6 +43,7 @@ user-invocable: true
 - `--all` preflight toàn snapshot trước grant, worker launch, grant consumption, command, edit hay action. Bất kỳ failed precondition nào là `BLOCKED`; không cấp partial grant.
 - Classify selected work: `single-owned`, `parallel-owned`, `sequential-handoff` hoặc `blocked`. `parallel-owned` chỉ cho task không dependency, non-overlapping boundary và không shared-contract mutation. Shared work, retry, integration và dependent work luôn tuần tự.
 - Missing evidence, drift, unapproved command, scope expansion, package/config change, policy violation hoặc material decision mới là `BLOCKED`. Không suy đoán binding hay command.
+- Ngoại lệ duy nhất cho unapproved command là ngoại lệ khởi tạo của `CONSTITUTION.md` `ENG-03` (RFC-002), áp dụng đúng điều kiện trong Constitution. Sau task đó, ghi kết quả thật vào Architecture Profile và `BLOCKED` mọi task khác cho tới khi Human duyệt lại profile. Không mở rộng ngoại lệ.
 
 ## Execution Record và task grant
 

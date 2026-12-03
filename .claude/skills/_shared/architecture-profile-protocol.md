@@ -30,6 +30,8 @@ Mọi SDD/ADD skill tạo hoặc thay đổi artifact dự án phải dùng prot
 
 `PLAN.md`, `TASKS.md`, `/add-execute` và `/sdd-layer-edit` chỉ dùng exact command đã được profile approve; không suy đoán từ package manager hoặc framework.
 
+Ngoại lệ duy nhất là ngoại lệ khởi tạo của `CONSTITUTION.md` `ENG-03` (RFC-002), cho đúng một task tạo manifest đầu tiên của repository. Điều kiện và giới hạn theo nguyên văn Constitution; skill không mở rộng ngoại lệ. Lệnh `UNVERIFIED` không bao giờ chạy qua `scripts/self-heal.sh`.
+
 Khi command đủ điều kiện chạy, profile ghi trong `## Approved verification commands`:
 
 ```markdown
