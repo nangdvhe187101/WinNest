@@ -84,10 +84,38 @@
 - Residual blocker: AGENTS.md và T001 của `embed-wine` chưa xong, ảnh hưởng thực thi, không chặn PLAN
 - Sync-back decision: không cần `/sdd-trace` (chưa có code)
 
+## SDD SYNC — lượt 4 (2026-12-04)
+
+- Feature: wine-run-exe
+- Reason: PLAN v0.1.0 được duyệt (không truyền `--reason`, Agent tóm tắt)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe tiêu thụ `LaunchUseCase`, `LogStorePort`, `ProcessPort` của `embed-wine` (phụ thuộc nội bộ, chưa có code)
+- Owner: Human project owner (nang)
+- Consumers: none
+- Compatibility: cần sửa PLAN, TASKS và SPEC REQ-020, AC-28 của `embed-wine` trên nhánh riêng (Q2, D1a, D2a)
+- Evidence: `PLAN.md` `APPROVED` (nang, 2026-12-04T22:52:20+07:00); thử A đến E ở PLAN mục 7
+- Unresolved decision: none; các mục chưa kiểm chuyển vào thử tay W10 hoặc ghi giới hạn
+- Next trace/sync step: N/A; sync lại sau TASKS hoặc sau khi sửa `embed-wine`
+
+## Action Record — sync-wine-run-exe lượt 4
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync` nếu cần rồi commit; sửa dòng `wine-run-exe` trong `.sdd/README.md`, thêm lượt này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: PLAN đã `APPROVED` trước action
+- Task execution grant: N/A
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: registry ghi PLAN APPROVED và bước tiếp `/sdd-tasks`
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: `embed-wine` T001 chưa xong, chặn thực thi, không chặn TASKS
+- Sync-back decision: không cần `/sdd-trace` (chưa có code)
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 3)
+- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 4)
 - Recommendation: Chấp nhận dòng registry mới.
 - Evidence: Header và review block của `wine-run-exe/CONTEXT.md`; không có `SPEC.md`.
 - Risks and assumptions: Dòng registry phải sync lại sau khi kiểm chứng Q12 hoặc khi có SPEC. Dòng `embed-wine` không đổi trong lượt này.
