@@ -12,3 +12,4 @@
 | 4 | PLAN, TASKS (`LogStorePort`, T003, T012) | `LogStorePort` tạo file phiên và trả file để gắn vào tiến trình | PLAN `wine-run-exe` mục 2.1 |
 | 5 | TASKS T014b | Bỏ phần "chọn file `.exe`" để không làm hai lần | PLAN `wine-run-exe` mục 2.1 |
 | 6 | PLAN mục 3, dòng App; TASKS T015 | `wine-releases.json` nên nằm trong `Sources/WinNestApp/Resources/`. PLAN đang ghi `Resources/wine-releases.json`, còn T015 chỉ cho sửa `Sources/WinNestApp/**` | Human yêu cầu ghi ngày 2026-12-04 |
+| 7 | PLAN, TASKS: adapter của `LogStorePort` | TASKS `embed-wine` không giao task nào viết adapter cho `LogStorePort`; thêm vào T009 hoặc T013b | TASKS `wine-run-exe` mục 6 Q3, duyệt (nang) ngày 2026-12-04; T007 `wine-run-exe` chờ mục này |

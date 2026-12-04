@@ -112,10 +112,38 @@
 - Residual blocker: `embed-wine` T001 chưa xong, chặn thực thi, không chặn TASKS
 - Sync-back decision: không cần `/sdd-trace` (chưa có code)
 
+## SDD SYNC — lượt 5 (2026-12-04)
+
+- Feature: wine-run-exe
+- Reason: TASKS v1.0.0 được duyệt (không truyền `--reason`, Agent tóm tắt)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe tiêu thụ `LaunchUseCase`, `LogStorePort`, `ProcessPort` của `embed-wine` (chưa có code)
+- Owner: Human project owner (nang)
+- Consumers: none
+- Compatibility: cần sửa `embed-wine` theo `.sdd/reviews/embed-wine-pending-changes.md` (thêm mục 7: adapter `LogStorePort`)
+- Evidence: `TASKS.md` `APPROVED` (nang, 2026-12-04T23:38:38+07:00); 13 task, REQ-001 đến REQ-017
+- Unresolved decision: bố cục màn hình chính với `app-list` (chốt trước T011); mục ghi giới hạn ở thử tay phải xem lại trước phát hành (Q4)
+- Next trace/sync step: N/A; sync lại sau T007, T008 hoặc sau khi sửa `embed-wine`
+
+## Action Record — sync-wine-run-exe lượt 5
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu ghi Q3, `/sdd-sync` rồi commit; sửa dòng `wine-run-exe` trong `.sdd/README.md`, thêm mục 7 vào `embed-wine-pending-changes.md`, thêm lượt này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: TASKS đã `APPROVED` trước action
+- Task execution grant: N/A
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: registry ghi TASKS APPROVED và các điều kiện chặn
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: chặn thực thi, không chặn commit tài liệu
+- Sync-back decision: không cần `/sdd-trace` (chưa có code)
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 4)
+- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 5)
 - Recommendation: Chấp nhận dòng registry mới.
 - Evidence: Header và review block của `wine-run-exe/CONTEXT.md`; không có `SPEC.md`.
 - Risks and assumptions: Dòng registry phải sync lại sau khi kiểm chứng Q12 hoặc khi có SPEC. Dòng `embed-wine` không đổi trong lượt này.
