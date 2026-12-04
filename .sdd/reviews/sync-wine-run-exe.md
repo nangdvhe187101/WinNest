@@ -28,10 +28,66 @@
 - Residual blocker: Q12 chặn `/sdd-spec`
 - Sync-back decision: Không cần `/sdd-trace` (chưa có Spec hay code); sync lại khi có SPEC
 
+## SDD SYNC — lượt 2 (2026-12-04)
+
+- Feature: wine-run-exe
+- Reason: báo cáo kiểm chứng Q12 được duyệt (không truyền `--reason`, Agent tóm tắt)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe
+- Owner: Human project owner (nang)
+- Consumers: none
+- Compatibility: compatible
+- Evidence: `.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md` Human Final Review `APPROVED` (nang, 2026-12-04T15:39:48+07:00); chưa có `SPEC.md`
+- Unresolved decision: theo follow-up của báo cáo, phím tắt kiểu Mac và Cmd+Q giao A3/A4; ẩn tên Wine cần feature đóng gói app (chưa phân công); hiển thị giao A6; tiến trình còn chạy giao A7/A8. Các feature này chưa có trong registry
+- Next trace/sync step: N/A cho tới khi có SPEC
+
+## Action Record — sync-wine-run-exe lượt 2
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu chạy `/sdd-sync` trước commit nếu registry cần cập nhật; sửa dòng `wine-run-exe` trong `.sdd/README.md`, thêm lượt này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: báo cáo Q12 đã `APPROVED` trước action
+- Task execution grant: N/A
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: cột Status ghi Q12 APPROVED, bước tiếp `/sdd-spec`; `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: none cho `/sdd-spec`
+- Sync-back decision: không cần `/sdd-trace`
+
+## SDD SYNC — lượt 3 (2026-12-04)
+
+- Feature: wine-run-exe
+- Reason: CONTEXT v0.2.0 và SPEC v0.2.0 được duyệt (không truyền `--reason`, Agent tóm tắt)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe
+- Owner: Human project owner (nang)
+- Consumers: none
+- Compatibility: compatible về contract. `embed-wine` REQ-020, AC-28 còn câu có chữ "Wine", chờ `/sdd-update` SPEC đó
+- Evidence: `CONTEXT.md` v0.2.0 `APPROVED` (nang, 2026-12-04T21:48:26+07:00); `SPEC.md` v0.2.0 `APPROVED & LOCKED` (nang, 2026-12-04T21:55:20+07:00), REQ-001 đến REQ-017; lint lượt 4 `APPROVED`
+- Unresolved decision: PLAN phải dừng và hỏi nếu không chứng minh được REQ-009 hoặc REQ-012; REQ-012, hành vi alias, giá trị tạm về quét thư mục, hỏi quyền của macOS chưa kiểm chứng
+- Next trace/sync step: N/A; chưa có code, sync lại sau PLAN hoặc khi contract thay đổi
+
+## Action Record — sync-wine-run-exe lượt 3
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync` sau khi duyệt SPEC; sửa dòng `wine-run-exe` trong `.sdd/README.md`, thêm lượt này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: SPEC đã `APPROVED & LOCKED` trước action
+- Task execution grant: N/A
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: registry ghi CONTEXT v0.2.0, SPEC v0.2.0, bước tiếp `/sdd-plan`; `.sdd/shared_context.md` không đổi
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: AGENTS.md và T001 của `embed-wine` chưa xong, ảnh hưởng thực thi, không chặn PLAN
+- Sync-back decision: không cần `/sdd-trace` (chưa có code)
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `wine-run-exe` (lượt 1)
+- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 3)
 - Recommendation: Chấp nhận dòng registry mới.
 - Evidence: Header và review block của `wine-run-exe/CONTEXT.md`; không có `SPEC.md`.
 - Risks and assumptions: Dòng registry phải sync lại sau khi kiểm chứng Q12 hoặc khi có SPEC. Dòng `embed-wine` không đổi trong lượt này.
