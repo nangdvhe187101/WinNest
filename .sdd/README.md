@@ -17,7 +17,7 @@
 | Feature slug | Tên feature | Owner | Status | Path |
 | :--- | :--- | :--- | :--- | :--- |
 | `embed-wine` | Nhúng Wine runtime — chạy phần mềm Windows trên macOS | Human project owner | SPEC v1.1.0 APPROVED & LOCKED (24 REQ); báo cáo kiểm chứng APPROVED; Architecture Profile Swift APPROVED (RFC-002 APPROVED, Constitution v2.1.0; thêm binding `/usr/bin/tar`, `softwareupdate`); PLAN v1.0.0 APPROVED; TASKS v1.0.0 APPROVED (22 task); chưa task nào chạy — T001 chờ duyệt `agents-edit.md` (peer review) và cài XcodeGen | `.sdd/features/embed-wine/` |
-| `wine-run-exe` | A2 — chạy file `.exe` bằng Wine runtime của `embed-wine` | nang | CONTEXT v0.2.0 APPROVED; SPEC v0.2.0 APPROVED & LOCKED (17 REQ, 45 AC; chạy `.exe` và chọn thư mục); kiểm chứng Q12 APPROVED (`.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md`); chưa có PLAN, bước tiếp `/sdd-plan` (dừng và hỏi nếu không chứng minh được REQ-009 hoặc REQ-012); Q7 DEFERRED; phụ thuộc `embed-wine` (SPEC đó cần `/sdd-update` về ẩn tên Wine, chưa làm) | `.sdd/features/wine-run-exe/` |
+| `wine-run-exe` | A2 — chạy file `.exe` bằng Wine runtime của `embed-wine` | nang | CONTEXT v0.2.0 APPROVED; SPEC v0.2.0 APPROVED & LOCKED (17 REQ, 45 AC; chạy `.exe` và chọn thư mục); kiểm chứng Q12 APPROVED (`.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md`); PLAN v0.1.0 APPROVED (thử A đến E cho REQ-009, REQ-012 đạt với app thử; chưa kiểm qua WinNest); bước tiếp `/sdd-tasks`; `embed-wine` sẽ sửa một lần trên nhánh riêng (PLAN mục 2.1); Q7 DEFERRED; phụ thuộc `embed-wine` (chưa sửa) | `.sdd/features/wine-run-exe/` |
 
 ## Cấu trúc feature
 
