@@ -1,11 +1,12 @@
 # TASKS — wine-run-exe
 
-# Version: 1.0.0 (DRAFT)
-# Status: DRAFT
+# Version: 1.1.0 (DRAFT)
+# Status: APPROVED
 # Plan: `.sdd/features/wine-run-exe/PLAN.md` v0.1.0 APPROVED (nang, 2026-12-04T22:52:20+07:00)
 # Spec: `.sdd/features/wine-run-exe/SPEC.md` v0.2.0 APPROVED & LOCKED
 # Depth: DETAILED · Risk posture: elevated
-# Ngày tạo: 2026-12-04
+# `embed-wine`: SPEC v1.2.2, PLAN v1.1.0, TASKS v1.1.0 (APPROVED, nang, 2026-12-05T09:10:00+07:00)
+# Ngày tạo: 2026-12-04 · Cập nhật: 2026-12-05
 
 ---
 
@@ -14,7 +15,7 @@
 - **Lệnh kiểm tra đã duyệt** (profile mục 3.1): `swift build`, `swift test`, `swift format lint --strict --recursive Sources Tests Package.swift`, gọi tắt là **"3 lệnh swift"**, chạy đủ và đúng thứ tự trên Mac của nang. PLAN mục 9 ghi riêng `swift test` hoặc build và lint cho vài task; TASKS dùng đủ 3 lệnh cho mọi task code.
 - **`@ears` (`ENG-01`, audit W-02):** mọi business method trong `WinNestUsecase` và hàm xếp hạng mang `/// @ears .sdd/features/wine-run-exe/SPEC.md#REQ-XXX`. Task nào thêm business method đều ghi REQ tương ứng và chạy `/sdd-trace --feature=wine-run-exe --diff`.
 - **Phụ thuộc:** ghi `embed-wine`/T0xx cho task của `embed-wine`; T0xx không có tiền tố là task của feature này. Không dùng ngoại lệ khởi tạo `ENG-03`; mọi task chờ `embed-wine`/T001 và Human duyệt lại profile.
-- **Sửa `embed-wine`:** T004, T005, T007 đến T010 cần `embed-wine` đã được sửa một lần trên nhánh riêng và duyệt lại (PLAN mục 2.1; `.sdd/reviews/embed-wine-pending-changes.md`). T001, T002, T003, T006 không cần.
+- **Sửa `embed-wine`:** T002, T004, T005, T007 đến T010 cần `embed-wine` bản đã sửa trên nhánh riêng và duyệt lại (TASKS v1.1.0) (PLAN mục 2.1; `.sdd/reviews/embed-wine-pending-changes.md`). T001, T003, T006 không cần.
 - **Ranh giới file:** source file tối đa 200 dòng, hàm tối đa 50 dòng. Test đặt trong thư mục con `WineRunExe/`.
 - **Nhánh:** code chỉ trên `feature/wine-run-exe` hoặc `fix/wine-run-exe`.
 - **Người phụ trách:** nang (chỉ nang có Mac); `team` + `direct`.
@@ -46,9 +47,9 @@
 
 ### T002 — `RunIntakeUseCase` và `RunMessages` (PLAN W02)
 - Intent reference: REQ-001, REQ-002, REQ-003, REQ-011, REQ-016, REQ-017; NFR-03.
-- Input and expected outcome: Có phân loại mục đưa vào (file, thư mục, gói, alias, nhiều mục), kiểm điều kiện, chặn khi runtime chưa sẵn sàng và không giữ mục lại, thay lượt cũ chỉ khi mục mới được chấp nhận. `RunMessages` chứa mọi câu chữ của feature (REQ-002 đến REQ-007, REQ-011, REQ-013 đến REQ-016) và có test không câu nào chứa "wine" (không phân biệt hoa thường). Test: AC-03, AC-04, AC-05, AC-06, AC-18, AC-39, AC-43, AC-44, phần quyết định của AC-19, AC-20, phần câu chữ của AC-14. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-001` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-002` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-003` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-016` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-017`.
+- Input and expected outcome: Câu "WinNest chưa khởi chạy được phần mềm Windows" lấy lại từ `RuntimeMessages` của `embed-wine`, không viết lại. Có phân loại mục đưa vào (file, thư mục, gói, alias, nhiều mục), kiểm điều kiện, chặn khi runtime chưa sẵn sàng và không giữ mục lại, thay lượt cũ chỉ khi mục mới được chấp nhận. `RunMessages` chứa mọi câu chữ của feature (REQ-002 đến REQ-007, REQ-011, REQ-013 đến REQ-016) và có test không câu nào chứa "wine" (không phân biệt hoa thường). Test: AC-03, AC-04, AC-05, AC-06, AC-18, AC-39, AC-43, AC-44, phần quyết định của AC-19, AC-20, phần câu chữ của AC-14. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-001` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-002` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-003` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-016` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-017`.
 - Layer and file boundary: `Sources/WinNestUsecase/RunIntakeUseCase.swift`, `Sources/WinNestShared/RunMessages.swift`, `Tests/WinNestUsecaseTests/WineRunExe/RunIntakeTests.swift`, `Tests/WinNestUsecaseTests/WineRunExe/RunMessagesTests.swift`
-- Owner and dependencies: nang; blockedBy T001; `embed-wine`/T004.
+- Owner and dependencies: nang; blockedBy T001; `embed-wine`/T003b, T004.
 - Estimated effort: 4 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
@@ -78,7 +79,7 @@
 - Intent reference: REQ-001, REQ-004, REQ-007, REQ-014.
 - Input and expected outcome: Yêu cầu chạy → hỏi xác nhận nếu chưa có, ghi nhớ; hủy hoặc đóng → không chạy; ghi nhớ lỗi → vẫn chạy lần đó; đang hiện thông báo thì không nhận yêu cầu mới; kiểm lại file và runtime; gọi `LaunchUseCase` với thư mục làm việc là thư mục chứa file; không tạo được tiến trình → câu của REQ-007 kèm bước tiếp theo. Test với port giả: AC-07, AC-10, AC-21, AC-22, AC-28, AC-30. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-001` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-004` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-007` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-014`.
 - Layer and file boundary: `Sources/WinNestUsecase/FileAccessNoticeUseCase.swift`, `Sources/WinNestUsecase/RunSessionUseCase.swift`, `Tests/WinNestUsecaseTests/WineRunExe/RunStartTests.swift`
-- Owner and dependencies: nang; blockedBy T002; `embed-wine`/T009 **sau khi `embed-wine` được sửa và duyệt lại**.
+- Owner and dependencies: nang; blockedBy T002; `embed-wine`/T009a, T009b **bản đã sửa và duyệt lại**.
 - Estimated effort: 3 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
@@ -90,16 +91,16 @@
 - Execution readiness: sequential-handoff; direct.
 
 ### T005 — Vòng đời phiên, nhiều phiên và cảnh báo log (PLAN W04, phần 2)
-- Intent reference: REQ-005, REQ-006, REQ-008, REQ-009, REQ-010; PLAN mục 12 Q3, Q4.
-- Input and expected outcome: Phiên đi từ "Đang chuẩn bị" sang "đã khởi chạy" khi port cửa sổ báo, sang "Đã kết thúc" kèm mã thoát hoặc "không có mã thoát"; bị signal tính là không có mã thoát; nhiều phiên độc lập; chỉ giữ trong bộ nhớ; thoát không gọi gì tới tiến trình con. Cảnh báo khi không tạo được file log hoặc không ghi được phần đầu (vẫn chạy, bỏ output); kiểm dung lượng trống mỗi 10 giây, dưới 10 MiB (giá trị tạm) thì cảnh báo. Test: AC-08, AC-09, AC-11, AC-13, AC-23, AC-24, và hai cảnh báo của Q4. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-006` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-008` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-009` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-010`.
+- Intent reference: REQ-005, REQ-006, REQ-008, REQ-009, REQ-010; `embed-wine` REQ-018, NFR-08, AC-40; PLAN mục 12 Q3, Q4.
+- Input and expected outcome: Phiên đi từ "Đang chuẩn bị" sang "đã khởi chạy" khi port cửa sổ báo, sang "Đã kết thúc" kèm mã thoát hoặc "không có mã thoát"; bị signal tính là không có mã thoát; nhiều phiên độc lập; chỉ giữ trong bộ nhớ; thoát không gọi gì tới tiến trình con. Cảnh báo khi không tạo được file log hoặc không ghi được phần đầu (vẫn chạy, bỏ output); kiểm dung lượng trống mỗi 10 giây, dưới 10 MiB (giá trị tạm) thì cảnh báo rằng log có thể không còn được ghi đủ, không dừng chương trình. Cảnh báo dung lượng chỉ áp cho phiên bắt đầu trong lần mở WinNest hiện tại. Kiểm `embed-wine` AC-40 bằng `DiskSpacePort` và đồng hồ giả: có phiên của lần mở này và dung lượng dưới ngưỡng → cảnh báo, phiên không bị dừng; chỉ còn chương trình chạy từ lần mở trước → không cảnh báo. Test: AC-08, AC-09, AC-11, AC-13, AC-23, AC-24, hai cảnh báo của Q4, và `embed-wine` AC-40. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-006` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-008` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-009` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-010` `@ears .sdd/features/embed-wine/SPEC.md#REQ-018`.
 - Layer and file boundary: `Sources/WinNestUsecase/SessionMonitor.swift`, `Sources/WinNestUsecase/RunSessionUseCase.swift`, `Tests/WinNestUsecaseTests/WineRunExe/SessionLifecycleTests.swift`
-- Owner and dependencies: nang; blockedBy T004; `embed-wine`/T006a (`DiskSpacePort`).
+- Owner and dependencies: nang; blockedBy T004; `embed-wine`/T013d (`DiskSpacePort`).
 - Estimated effort: 3,5 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
 - Scope category: none (chỉ trạng thái trong bộ nhớ).
 - Human checkpoint: N/A.
-- Shared contract and sync-back: tiêu thụ `LogStorePort` của `embed-wine`; `/sdd-trace --feature=wine-run-exe --diff`.
+- Shared contract and sync-back: tiêu thụ `LogStorePort` của `embed-wine`; `/sdd-trace --feature=wine-run-exe --diff` và `/sdd-trace --feature=embed-wine --diff`.
 - High-risk review route: N/A.
 - Post-code review: required.
 - Execution readiness: sequential-handoff (cùng file với T004); direct.
@@ -123,7 +124,7 @@
 - Intent reference: REQ-005, REQ-009; PLAN mục 6.1, 6.2.
 - Input and expected outcome: Adapter hỏi `CGWindowListCopyWindowInfo` mỗi 0,5 giây, khớp cửa sổ theo nhóm tiến trình (`getpgid`); phần khớp là hàm thuần có test với danh sách cửa sổ giả. Test adapter: tiến trình chạy dài của `embed-wine` được gắn thẳng file log (không pipe), file vẫn tăng sau khi WinNest bỏ tham chiếu; lỗi ghi không dừng tiến trình con (AC-25 ở mức adapter, AC-12 phần tự động). Việc app thoát thật chỉ kiểm được bằng tay ở T012. Nếu test cho thấy phải sửa file của `embed-wine`: dừng và hỏi.
 - Layer and file boundary: `Sources/WinNestInfrastructure/SessionWindowObserver.swift`, `Tests/WinNestInfrastructureTests/WineRunExe/SessionWindowTests.swift`, `Tests/WinNestInfrastructureTests/WineRunExe/SessionLogSurvivalTests.swift`
-- Owner and dependencies: nang; blockedBy T001; `embed-wine`/T009, T013b **đã sửa và duyệt lại**, cùng adapter của `LogStorePort` (Q3 mục 6).
+- Owner and dependencies: nang; blockedBy T001; `embed-wine`/T009a, T009b, T013b, T013c (adapter của `LogStorePort`; thay Q3 mục 6) **bản đã sửa và duyệt lại**.
 - Estimated effort: 4 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
@@ -136,9 +137,9 @@
 
 ### T008 — Chuẩn bị môi trường không vẽ cửa sổ (PLAN W06b)
 - Intent reference: REQ-005, REQ-012; PLAN mục 6.3.
-- Input and expected outcome: Khi chưa có dấu "đã chuẩn bị cho runtime phiên bản X": chạy `wineboot --init` với `WINEDLLOVERRIDES=winemenubuilder.exe=d;winemac.drv=d`, đợi `wineserver -w`, chỉ ghi dấu khi cả hai thành công; bị ngắt thì lần sau chạy lại; không giới hạn thời gian; mọi phiên mới chờ cùng một lần chuẩn bị; chuẩn bị lỗi → xử lý như REQ-007. Dấu là file nằm trong prefix (Q1 mục 6). Test giá trị đối số, biến môi trường, dấu và trường hợp chờ chung; AC-08, phần tự động của AC-15. Biến `winedbg.exe=d` lúc chạy chương trình thuộc `embed-wine`/T009 đã sửa. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-012`.
+- Input and expected outcome: Khi chưa có dấu "đã chuẩn bị cho runtime phiên bản X": chạy `wineboot --init` với `WINEDLLOVERRIDES=winemenubuilder.exe=d;winemac.drv=d`, đợi `wineserver -w`, chỉ ghi dấu khi cả hai thành công; bị ngắt thì lần sau chạy lại; không giới hạn thời gian; mọi phiên mới chờ cùng một lần chuẩn bị; chuẩn bị lỗi → xử lý như REQ-007. Dấu là file nằm trong prefix (Q1 mục 6). Test giá trị đối số, biến môi trường, dấu và trường hợp chờ chung; AC-08, phần tự động của AC-15. Biến `winedbg.exe=d` lúc chạy chương trình thuộc `embed-wine`/T009a đã sửa. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-012`.
 - Layer and file boundary: `Sources/WinNestUsecase/PrefixPreparationUseCase.swift`, `Sources/WinNestInfrastructure/PrefixMarkerStore.swift`, `Sources/WinNestUsecase/RunSessionUseCase.swift` (chỉ nối bước chuẩn bị), `Tests/WinNestUsecaseTests/WineRunExe/PrefixPreparationTests.swift`, `Tests/WinNestInfrastructureTests/WineRunExe/PrefixMarkerTests.swift`
-- Owner and dependencies: nang; blockedBy T005, T006; `embed-wine`/T009, T013b **đã sửa và duyệt lại**.
+- Owner and dependencies: nang; blockedBy T005, T006; `embed-wine`/T009a, T009b, T013b **bản đã sửa và duyệt lại**.
 - Estimated effort: 3,5 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
@@ -198,7 +199,7 @@
 - Intent reference: AC-01, AC-02, AC-06, AC-07, AC-08, AC-09, AC-12, AC-14, AC-15, AC-16, AC-17, AC-19, AC-20, AC-26, AC-40, AC-43, AC-44.
 - Input and expected outcome: Human chạy app thật trên Mac, chỉ với file nháp và bản Notepad++ portable tải cho việc thử: chọn và kéo thả, đường dẫn tiếng Việt, alias thật, thư mục Notepad++, hỏi quyền của macOS, thoát WinNest khi chương trình còn chạy rồi đọc log, rà chữ "Wine", tạo môi trường mới và gây sập bằng `rundll32.exe kernel32.dll,DebugBreak`, chạy Notepad++ trên prefix chuẩn bị theo cách mới; kiểm các hành vi giao diện AC-06 đến AC-09, AC-43, AC-44. Mỗi mục ghi đạt, không đạt hoặc chưa kiểm. REQ-009 hoặc REQ-012 không đạt: dừng và hỏi.
 - Layer and file boundary: `.sdd/reviews/manual-test-wine-run-exe-<ngày>.md`; không sửa code
-- Owner and dependencies: nang; blockedBy T011; `embed-wine`/T016.
+- Owner and dependencies: nang; blockedBy T011; `embed-wine`/T016a.
 - Estimated effort: 4 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Không có lệnh tự động (thử tay trên Mac của nang).
@@ -229,7 +230,7 @@
 | Task | Chờ task của feature | Chờ `embed-wine` đã sửa |
 | :--- | :--- | :--- |
 | T001 | — | Không |
-| T002, T003, T006 (song song được) | T001 | Không |
+| T002, T003, T006 (song song được) | T001 | T002: có; T003, T006: không |
 | T004 | T002 | Có |
 | T005 | T004 | Có |
 | T007 | T001 | Có |
@@ -273,6 +274,8 @@ PLAN ước 39 giờ cho 11 task. Chênh 6,5 giờ do: tách W04 thành T004, T0
 | 21, 22 | T004 | 43, 44 | T002, T009, T012 |
 | 23 | T005 | 45 | T003 |
 
+`embed-wine` AC-40 (khác AC-40 của feature này): T005.
+
 ## 5. Mục chưa kiểm: thử tay hoặc giới hạn
 
 | Mục chưa kiểm (PLAN) | Xử lý |
@@ -298,7 +301,7 @@ PLAN ước 39 giờ cho 11 task. Chênh 6,5 giờ do: tách W04 thành T004, T0
 
 | Rủi ro | Mức | Giảm thiểu |
 | :--- | :--- | :--- |
-| `AGENTS.md`, `embed-wine`/T001 hoặc việc sửa `embed-wine` chậm | Cao | T001–T003, T006 không chờ việc sửa `embed-wine` |
+| `AGENTS.md`, `embed-wine`/T001 hoặc việc sửa `embed-wine` chậm | Cao | T001, T003, T006 không chờ việc sửa `embed-wine` |
 | Một người có Mac, 45,5 giờ cộng phần `embed-wine`, hạn dưới 1 tháng | Cao | Human quyết thứ tự ưu tiên nếu trễ |
 | REQ-009, REQ-012 không đạt qua WinNest thật | Trung bình | Phát hiện ở T012; dừng và hỏi |
 | T004, T005, T008 cùng sửa `RunSessionUseCase.swift` | Thấp | Làm tuần tự; tách file khi gần 200 dòng |
@@ -310,8 +313,9 @@ Câu hỏi chờ Human; TASKS đang viết theo đề xuất:
 | :--- | :--- | :--- | :--- |
 | Q1 | Dấu "đã chuẩn bị" lưu ở đâu? PLAN chưa nêu. | File nằm trong prefix, để prefix mất thì dấu mất theo | Đổi T001, T008 |
 | Q2 | Màn hình A2 đặt thế nào cạnh danh sách của `app-list`? | T011 chỉ gắn thêm phần A2; bố cục chốt cùng chủ `app-list` trước T011 | T011 đổi hoặc phát sinh task |
-| Q3 | `embed-wine` TASKS không giao task nào viết adapter cho `LogStorePort`. | Thêm vào lần sửa `embed-wine` (T009 hoặc T013b) | T007 bị chặn |
+| Q3 | `embed-wine` TASKS không giao task nào viết adapter cho `LogStorePort`. | Thêm vào lần sửa `embed-wine` (T009 hoặc T013b). **Thay đổi 2026-12-05:** adapter giao task mới `embed-wine`/T013c (CONTEXT, PLAN, TASKS `embed-wine` đã duyệt) | T007 bị chặn |
 | Q4 | Mục không thử được ở T013 xử lý sao? | Ghi giới hạn, không chặn hoàn tất feature | Cần thêm thời gian hoặc công cụ thử |
+| Q5 | Câu cảnh báo log và cảnh báo dung lượng (T005, T010 hiển thị) do ai viết? Phạm vi `RunMessages` ở T002 chưa liệt kê, còn `embed-wine`/T003b chưa nêu đích danh. | `embed-wine`/T003b viết trong `RuntimeMessages` (câu thuộc `embed-wine` REQ-018); T005 chỉ trả loại cảnh báo, T010 lấy câu từ đó. Không thêm được thì `/add-execute` dừng và hỏi | Thêm câu vào T002 (`RunMessages`) |
 
 ---
 
@@ -321,20 +325,33 @@ Chưa có Execution Record hoặc Action Record.
 
 ---
 
+## Change Impact Record
+
+- Changed intent, requirement, architecture, or task assumption: theo `.sdd/reviews/embed-wine-pending-changes.md` mục 8, 10. Điều kiện chờ: T002 thêm `embed-wine`/T003b; T004, T007, T008 đổi T009 thành T009a, T009b; T005 đổi T006a thành T013d; T007 chờ T013c (thay Q3); T012 đổi T016 thành T016a. T002 dùng lại câu D2a. T005 thêm kiểm `embed-wine` AC-40 và `@ears` tới `embed-wine` REQ-018. Ước lượng giờ không đổi.
+- Feature Lock boundary affected: no change (AC-40 là hành vi `embed-wine` đã khóa, làm cùng phần theo dõi phiên).
+- Material state-change classification: none.
+- Downstream artifacts invalidated: review TASKS v1.0.0. Chưa có code, test, Execution Record. PLAN v0.1.0 còn ghi tên task `embed-wine` cũ (mục 2.1, 9); không sửa trong lượt này, TASKS này thay các tham chiếu đó.
+- Required trace, test, and sync actions: `/sdd-sync --feature=wine-run-exe`; `/sdd-trace` N/A (chưa có code).
+- Review follow-up: Human trả lời Q5, review TASKS v1.1.0.
+
+---
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/wine-run-exe/TASKS.md` v1.0.0 DRAFT: 13 task, 45,5 giờ, mỗi task không quá 4 giờ; REQ-001 đến REQ-017, AC-01 đến AC-45; không có phần deferred.
-- Recommendation: Trả lời Q1–Q4 rồi duyệt TASKS. Trước khi thực thi: duyệt và áp dụng `agents-edit.md`, chạy `embed-wine`/T001, sửa `embed-wine` một lần.
-- Evidence: PLAN v0.1.0 APPROVED; SPEC v0.2.0 APPROVED & LOCKED; profile v2.0.0 APPROVED; `embed-wine` TASKS; `.sdd/reviews/audit-wine-run-exe.md` (không có `FAIL`; W-02 đưa vào mục 1).
-- Risks and assumptions: Assumption Q1–Q4. Chưa có `Package.swift` nên chưa chạy lệnh nào. T007 chỉ kiểm tự động được một phần AC-12, AC-25. Giao diện không có test target nên dựa vào thử tay. State change: cấu hình cục bộ, tiến trình ngoài, biến môi trường, prefix; mỗi task liên quan có checkpoint.
-- Alternatives considered: Giữ W04 thành một task 4 giờ (7 REQ, khó kiểm nguyên tử); gộp T012, T013 (quá 4 giờ); để `RunMessages` rải ở nhiều task (trùng file).
-- Required human decision: Trả lời Q1–Q4 và duyệt TASKS. Duyệt TASKS chưa cấp quyền thực thi.
+- Scope: `.sdd/features/wine-run-exe/TASKS.md` v1.1.0 DRAFT: 13 task, 45,5 giờ; chỉ sửa điều kiện chờ và việc kiểm `embed-wine` AC-40
+- Recommendation: Trả lời Q5, duyệt TASKS. Duyệt TASKS chưa cấp quyền thực thi.
+- Evidence: `embed-wine` TASKS v1.1.0 APPROVED, PLAN v1.1.0 APPROVED, SPEC v1.2.2 APPROVED & LOCKED; `.sdd/reviews/embed-wine-pending-changes.md` mục 7, 8, 10.
+- Risks and assumptions: Assumption Q5. T005 giữ ước lượng 3,5 giờ dù thêm kiểm AC-40 (đoán). T005 gắn `@ears` sang feature khác nên cần trace cả hai feature. Chưa có `Package.swift` nên chưa chạy lệnh nào.
+- Alternatives considered: Tách task mới cho AC-40 (không chọn: cùng file `SessionMonitor`, danh sách theo dõi giao cho T005).
+- Required human decision: Q5; Approve hoặc REVISE TASKS v1.1.0.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyet 13 task wine-run-exe, dong y Q1-Q4 theo de xuat. Muc ghi gioi han o Q4 phai xem lai truoc phat hanh
+- Decision: Duyet TASKS wine-run-exe v1.1.0: cap nhat dieu kien cho embed-wine va them kiem embed-wine AC-40 o T005; Q5 theo de xuat
 - Reviewer: nang
-- Reviewed at: 2026-12-04T23:38:38+07:00
-- Follow-up: Ghi Q3 vao embed-wine-pending-changes, chay sdd-sync roi commit tai lieu
+- Reviewed at: 2026-12-05T09:14:36+07:00
+- Follow-up: Chay sdd-sync, roi commit tai lieu
+
+Lần duyệt trước (v1.0.0): APPROVED, nang, 2026-12-04T23:38:38+07:00, "Duyet 13 task wine-run-exe, dong y Q1-Q4 theo de xuat. Muc ghi gioi han o Q4 phai xem lai truoc phat hanh"; hết hiệu lực do cập nhật v1.1.0.
