@@ -1,6 +1,6 @@
 # AGENTS.md — Constitution và quy tắc vận hành Agent
 
-# Version: 2.0.0
+# Version: 2.1.0
 # Owner: Tech Lead (@architecture-team)
 # Phạm vi: Mọi AI Agent (Claude, Roo Code, Cline, Cursor và Custom Subagent)
 
@@ -35,7 +35,8 @@
 
 ### 2.1 Path được phép
 
-- Đọc và ghi: `src/`, `tests/`, `.sdd/`, `.claude/skills/`, `docs/`, `scripts/`.
+- Đọc và ghi: `src/`, `tests/`, `Sources/`, `Tests/`, `Package.swift`, `project.yml`, `.gitignore`, `.sdd/`, `.claude/skills/`, `docs/`, `scripts/`.
+- `.gitignore`: chỉ được thêm dòng; không xóa, sửa hay vô hiệu (kể cả bằng dòng phủ định `!`) các dòng chặn secret.
 - Chỉ đọc: `package.json`, `tsconfig.json`, `CONSTITUTION.md`, `CLAUDE.md`.
 - Sửa skill chỉ khi task scope đã approved; không sửa skill global ngoài repository.
 
@@ -138,6 +139,10 @@ Khi escalate: nêu rõ vấn đề, evidence đã thu thập, assumption đã th
 ## 8. Changelog
 
 > Mọi thay đổi AGENTS.md cần ít nhất 1 peer review — tương đương thay đổi security policy. Dùng semantic versioning: BREAKING change → major; thêm rule/section → minor; clarify/fix → patch.
+
+### v2.1.0 (2026-12-04)
+
+- Scope: thêm `Sources/`, `Tests/`, `Package.swift`, `project.yml`, `.gitignore` vào path đọc và ghi, theo layout Swift của Architecture Profile (RFC-001) và audit A-01, A-05. `.gitignore` chỉ được thêm dòng; không xóa, sửa hay vô hiệu các dòng chặn secret. Không đổi quyền nào khác.
 
 ### v2.0.0 (2026-09-16)
 
