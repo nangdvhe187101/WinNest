@@ -1,6 +1,6 @@
 # SPEC — wine-run-exe
 
-# Version: 0.2.0 (DRAFT)
+# Version: 0.2.1 (DRAFT)
 # Status: APPROVED & LOCKED
 # Feature: wine-run-exe
 # Depth: DETAILED
@@ -11,9 +11,9 @@
 
 ## Nguồn và kế thừa
 
-- `CONTEXT.md` v0.2.0 `APPROVED` (nang, 2026-12-04T21:48:26+07:00); thêm chọn và kéo thả thư mục (Q16–Q22, B1–B4).
+- `CONTEXT.md` v0.2.1 (trạng thái xem header của CONTEXT); thêm chọn và kéo thả thư mục (Q16–Q22, B1–B4).
 - Báo cáo kiểm chứng Q12 `.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md` `APPROVED` (nang, 2026-12-04T15:39:48+07:00).
-- `embed-wine` SPEC v1.1.0 `APPROVED & LOCKED`, PLAN Q8. Phần trùng được dẫn chiếu, không viết lại.
+- `embed-wine` SPEC v1.2.2 `APPROVED & LOCKED`, PLAN v1.1.0 (Q8). Phần trùng được dẫn chiếu, không viết lại.
 - Architecture Profile `.sdd/architecture-profile.md` v2.0.0 `APPROVED`. SPEC này chỉ mô tả hành vi, không chọn binding mới.
 - Methodology Profile (kế thừa CONTEXT): Depth `DETAILED`; risk posture `elevated` vì chạy chương trình do người dùng cung cấp với quyền đọc ghi file trên máy; review route: Human Final Review qua `/sdd-review`; decision owner: nang.
 - Clarification-First: Human trả lời S1–S8 (đều chọn a) và đồng ý assumption A1–A6 ngày 2026-12-04. Phần thư mục theo CONTEXT v0.2.0 Q16–Q22 và B1–B4.
@@ -66,11 +66,11 @@ WHEN một phiên chạy bắt đầu, WinNest SHALL hiện trạng thái "Đang
 
 ### REQ-006: Chương trình kết thúc
 
-WHEN chương trình của một phiên kết thúc, kể cả khi phiên còn ở trạng thái "Đang chuẩn bị", WinNest SHALL hiện phiên đó là "Đã kết thúc", kèm mã thoát đúng như nhận được và đường tới log của phiên, và SHALL không gọi đó là lỗi với bất kỳ mã thoát nào. IF WinNest không lấy được mã thoát, THEN WinNest SHALL vẫn hiện "Đã kết thúc" và đường tới log, ghi "không có mã thoát".
+WHEN chương trình của một phiên kết thúc, kể cả khi phiên còn ở trạng thái "Đang chuẩn bị", WinNest SHALL hiện phiên đó là "Đã kết thúc", kèm mã thoát đúng như nhận được và, trừ phiên bị bỏ output theo `embed-wine` REQ-018, đường tới log của phiên, và SHALL không gọi đó là lỗi với bất kỳ mã thoát nào. IF WinNest không lấy được mã thoát, THEN WinNest SHALL vẫn hiện "Đã kết thúc", ghi "không có mã thoát", kèm đường tới log theo quy tắc trên.
 
 ### REQ-007: Không khởi chạy được
 
-IF WinNest không khởi chạy được phiên chạy, THEN WinNest SHALL hiện "WinNest chưa khởi chạy được phần mềm Windows" kèm bước tiếp theo theo `embed-wine` REQ-017, và câu chữ hiện cho người dùng SHALL không chứa chữ "Wine".
+IF WinNest không khởi chạy được phiên chạy, THEN WinNest SHALL hiện "WinNest chưa khởi chạy được phần mềm Windows" kèm mô tả sự cố và bước tiếp theo theo `embed-wine` REQ-017, và câu chữ hiện cho người dùng SHALL không chứa chữ "Wine".
 
 ### REQ-008: Nhiều phiên cùng lúc
 
@@ -78,7 +78,7 @@ WHILE có một hoặc nhiều phiên đang chạy, WinNest SHALL cho phép bắ
 
 ### REQ-009: Thoát WinNest khi còn phiên đang chạy
 
-WHEN người dùng thoát WinNest trong khi còn phiên đang chạy, WinNest SHALL không dừng và không can thiệp vào các chương trình đó, và SHALL bảo đảm log của các phiên đó tiếp tục được ghi đầy đủ tới khi chương trình kết thúc. IF việc ghi log của một phiên thất bại sau khi WinNest đã thoát, THEN WinNest SHALL không để lỗi đó làm dừng chương trình; cách khởi chạy bảo đảm điều này do PLAN chứng minh.
+WHEN người dùng thoát WinNest trong khi còn phiên đang chạy, WinNest SHALL không dừng và không can thiệp vào các chương trình đó, và SHALL bảo đảm log của các phiên đó tiếp tục được ghi đầy đủ tới khi chương trình kết thúc, trừ phiên bị bỏ output theo `embed-wine` REQ-018 và phần output không ghi được do lỗi ghi. IF việc ghi log của một phiên thất bại sau khi WinNest đã thoát, THEN WinNest SHALL không để lỗi đó làm dừng chương trình; cách khởi chạy bảo đảm điều này do PLAN chứng minh.
 
 ### REQ-010: Mở lại WinNest
 
@@ -86,7 +86,7 @@ The WinNest SHALL chỉ hiện các phiên chạy được bắt đầu từ l�
 
 ### REQ-011: Không hiện tên Wine trên giao diện WinNest
 
-The WinNest SHALL không hiển thị chữ "Wine" hay logo Wine trên mọi màn hình, trạng thái, thông báo và hộp thoại của WinNest thuộc feature này, trừ màn hình xem log; WinNest SHALL ghi và hiện nội dung log nguyên văn, không che hay sửa tên.
+The WinNest SHALL không hiển thị chữ "Wine" hay logo Wine trên mọi màn hình, trạng thái, thông báo và hộp thoại của WinNest thuộc feature này, trừ màn hình xem log; WinNest SHALL ghi và hiện nội dung log nguyên văn, không che hay sửa tên (việc che secret theo `embed-wine` mục 5 giữ nguyên).
 
 ### REQ-012: Không để hộp thoại tự hiện lộ tên Wine
 
@@ -120,7 +120,7 @@ WHEN người dùng chọn hoặc thả một mục mới trong khi một lượ
 
 | ID | Thuộc tính | Giá trị |
 | :--- | :--- | :--- |
-| NFR-01 | Thời gian chuẩn bị | Không đặt chỉ tiêu (S8a). Số đã đo, mỗi số một lần trên M1 Pro, chạy trực tiếp không qua WinNest: 138,4 giây khi tạo prefix mới; 13,6 giây với prefix có sẵn. Đo lại ở `embed-wine` T016. |
+| NFR-01 | Thời gian chuẩn bị | Không đặt chỉ tiêu (S8a). Số đã đo, mỗi số một lần trên M1 Pro, chạy trực tiếp không qua WinNest: 138,4 giây khi tạo prefix mới; 13,6 giây với prefix có sẵn. Đo lại ở `embed-wine` T016b. |
 | NFR-02 | Không cần terminal | Mọi bước trong feature làm được bằng giao diện, không gõ lệnh. |
 | NFR-03 | Thông báo an toàn | Thông báo cho người dùng không lộ stack trace hay thông tin kỹ thuật thô (dẫn chiếu `embed-wine` mục 6, ENG-02, SEC-01). Đường tới log là ngoại lệ được phép. |
 | NFR-04 | Đường dẫn file | Chạy được file nằm trong đường dẫn có dấu cách và chữ tiếng Việt có dấu (A4; chưa kiểm). |
@@ -194,10 +194,12 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 | Runtime chưa sẵn sàng | Tắt chọn file, chọn thư mục và vùng kéo thả, hiện lý do và đường tới luồng `embed-wine`; mục thả vào bị bỏ qua (REQ-003) | Không |
 | Người dùng hủy thông báo truy cập file | Không chạy, hiện lại lần sau (REQ-004) | Không |
 | Không ghi nhớ được xác nhận thông báo | Vẫn chạy lần đó, hiện lại lần sau (REQ-004) | Không |
-| Khởi chạy thất bại | "WinNest chưa khởi chạy được phần mềm Windows" và bước tiếp theo theo `embed-wine` REQ-017 (REQ-007) | Không |
-| Chương trình kết thúc với mã khác 0 | "Đã kết thúc", mã thoát, đường tới log; không phải lỗi (REQ-006) | Không |
-| Không lấy được mã thoát | "Đã kết thúc", "không có mã thoát", đường tới log (REQ-006) | Không |
-| Ghi log thất bại khi WinNest đang mở | Theo `embed-wine` REQ-018: tiếp tục chạy, cảnh báo | Không |
+| Khởi chạy thất bại | "WinNest chưa khởi chạy được phần mềm Windows", mô tả sự cố và bước tiếp theo theo `embed-wine` REQ-017 (REQ-007) | Không |
+| Chương trình kết thúc với mã khác 0 | "Đã kết thúc", mã thoát, đường tới log (nếu phiên có log); không phải lỗi (REQ-006) | Không |
+| Không lấy được mã thoát | "Đã kết thúc", "không có mã thoát", đường tới log (nếu phiên có log) (REQ-006) | Không |
+| Không tạo được file log hoặc không ghi được phần đầu phiên | Theo `embed-wine` REQ-018: vẫn chạy, bỏ output của phiên đó, cảnh báo; phiên không có đường tới log (REQ-006) | Không |
+| Dung lượng trống của ổ chứa log dưới ngưỡng, có phiên bắt đầu trong lần mở hiện tại | Theo `embed-wine` REQ-018, NFR-08: cảnh báo, không dừng chương trình | Không |
+| Lỗi ghi log khác xảy ra giữa chừng | Không được phát hiện, không có cảnh báo (`embed-wine`, Giới hạn đã biết) | Không |
 | Ghi log thất bại sau khi WinNest đã thoát | Chương trình tiếp tục chạy (REQ-009) | Không |
 
 ---
@@ -214,12 +216,12 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 | AC-06 | Runtime chưa cài, đang tải hoặc hỏng → chọn file, chọn thư mục và vùng kéo thả bị tắt, có lý do và đường tới luồng `embed-wine`; thả file hoặc thư mục vào không chạy, không quét | REQ-003 |
 | AC-07 | Lần chạy đầu hiện thông báo truy cập file đúng câu và hai nút; "Hủy" → không chạy, lần sau hiện lại; "Tôi hiểu, tiếp tục" → chạy, các lần sau không hiện | REQ-004 |
 | AC-08 | Trong lúc chuẩn bị có trạng thái "Đang chuẩn bị", không có nút hủy; lần tạo môi trường mới có thêm "Lần đầu có thể mất vài phút" | REQ-005 |
-| AC-09 | Chương trình kết thúc với mã 0 và với mã khác 0 → đều hiện "Đã kết thúc", đúng mã thoát, đường tới log; không có chữ "lỗi" | REQ-006 |
-| AC-10 | Giả lập không tạo được tiến trình → hiện "WinNest chưa khởi chạy được phần mềm Windows" và bước tiếp theo; không có chữ "Wine" | REQ-007 |
+| AC-09 | Chương trình kết thúc với mã 0 và với mã khác 0 → đều hiện "Đã kết thúc", đúng mã thoát, đường tới log; không có chữ "lỗi"; phiên bị bỏ output → không hiện đường tới log | REQ-006 |
+| AC-10 | Giả lập không tạo được tiến trình → hiện "WinNest chưa khởi chạy được phần mềm Windows", mô tả sự cố và bước tiếp theo; không có chữ "Wine" | REQ-007 |
 | AC-11 | Chạy hai chương trình (hoặc hai lần cùng file) cùng lúc → hai phiên, hai log riêng; một phiên kết thúc không đổi trạng thái phiên kia | REQ-008 |
-| AC-12 | Thoát WinNest khi chương trình còn chạy → chương trình vẫn chạy; sau khi chương trình kết thúc, log của phiên có đủ nội dung tới lúc kết thúc | REQ-009 |
+| AC-12 | Thoát WinNest khi chương trình còn chạy → chương trình vẫn chạy; sau khi chương trình kết thúc, log của phiên (phiên không bị bỏ output và không gặp lỗi ghi) có đủ nội dung tới lúc kết thúc | REQ-009 |
 | AC-13 | Mở lại WinNest khi chương trình từ lần trước còn chạy → phiên đó không hiện | REQ-010 |
-| AC-14 | Rà mọi màn hình, trạng thái, thông báo của feature (trừ màn hình log) → không có chữ "Wine" hay logo Wine; nội dung log giữ nguyên | REQ-011 |
+| AC-14 | Rà mọi màn hình, trạng thái, thông báo của feature (trừ màn hình log) → không có chữ "Wine" hay logo Wine; nội dung log giữ nguyên (trừ phần secret được che theo `embed-wine` mục 5) | REQ-011 |
 | AC-15 | Tạo môi trường mới và làm một chương trình bị sập trong lúc dùng bình thường → không có hộp thoại nào có chữ "Wine" hay logo Wine | REQ-012 |
 | AC-16 | Chạy file nằm trong thư mục có dấu cách và chữ tiếng Việt có dấu → chạy được | REQ-001, NFR-04 |
 | AC-17 | Nghiệm thu: Notepad++ portable chạy được trên máy M1 Pro qua WinNest | REQ-001 |
@@ -256,7 +258,7 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 
 ## 8. Out of Scope
 
-- Phần đã có trong `embed-wine`: tải, kiểm chứng, cài, rollback runtime; cơ chế khởi chạy cơ bản và log (REQ-016, REQ-017, REQ-018); sửa câu "Wine không khởi động được" ở `embed-wine` REQ-020, AC-28 (làm bằng `/sdd-update` SPEC `embed-wine`, D1a).
+- Phần đã có trong `embed-wine`: tải, kiểm chứng, cài, rollback runtime; cơ chế khởi chạy cơ bản và log (REQ-016, REQ-017, REQ-018); câu thay cho "Wine không khởi động được" ở `embed-wine` REQ-020, AC-28 (đã sửa ở SPEC `embed-wine` v1.2.2, D1a).
 - A3/A4 (môi trường ứng dụng): nhiều prefix, cấu hình prefix; phím tắt kiểu Mac (Cmd+C, V, X, A, Z, S, F, W) và Cmd+Q thoát ứng dụng (Cmd+Q chưa chứng minh làm được); quyết định lại rủi ro truy cập file trước phát hành.
 - A5 (thư viện runtime). A6 (đồ họa): font, menu xuống dòng, ô vuông thay ký tự, độ nét trên Retina.
 - A7/A8 (dừng và log): dừng chương trình bị kẹt hoặc phiên cũ từ trong WinNest; tiến trình còn chạy sau khi đóng cửa sổ; tính năng xem và quản lý log.
@@ -277,6 +279,7 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 - Yêu cầu sản phẩm của Human: người dùng không thấy tên Wine ở bất kỳ đâu, họ chỉ biết đó là phần mềm do WinNest hỗ trợ, và ứng dụng Windows giữ icon riêng.
 - Icon trên Dock: Notepad++ giữ được icon riêng; Notepad đi kèm Wine hiện icon có ly rượu vang; ứng dụng không có icon riêng: chưa kiểm.
 - Tên "wine" trên Dock, Cmd+Tab và tên "Wine", `Hide Wine`, `Quit Wine` ở menu trên cùng: **chưa đạt**, chưa có feature nhận. SPEC này không có yêu cầu nào làm thay đổi các chỗ đó.
+- Giới hạn về log theo `embed-wine` (mục "Giới hạn đã biết" của SPEC đó), gồm lỗi ghi giữa chừng không được phát hiện và cảnh báo dung lượng chỉ áp cho phiên bắt đầu trong lần mở hiện tại: phải xem lại trước phát hành.
 - Đề xuất (chưa phải yêu cầu, chưa tạo feature, chưa thử nghiệm): lập feature riêng "đóng gói và đổi tên hiển thị", gồm đổi tên Wine thành WinNest trên Dock, Cmd+Tab, menu, và trang Giấy phép (Q15a). Cách đổi, ví dụ chỉnh bản Wine do WinNest phát hành rồi ký lại, chưa kiểm. Nếu sửa Wine thì phải tính nghĩa vụ LGPL.
 
 ---
@@ -284,11 +287,11 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 ## 9. Ghi chú chuyển cho PLAN
 
 - Cách WinNest nhận biết chương trình đã bắt đầu để kết thúc "Đang chuẩn bị" (Q5, REQ-005), và cách nhận biết phiên phải tạo môi trường mới.
-- Q14 (REQ-009): cách ghi log đầy đủ sau khi WinNest thoát. Nếu PLAN không chứng minh được một cách đơn giản thì **dừng và hỏi Human**; không tự đổi sang chấp nhận log dừng.
+- Q14 (REQ-009): cách ghi log đầy đủ sau khi WinNest thoát. Nếu PLAN không chứng minh được một cách đơn giản thì **dừng và hỏi Human**; không tự đổi sang chấp nhận log dừng. Ngoại lệ theo `embed-wine` REQ-018 ở REQ-009 đã được Human đồng ý (2026-12-05).
 - REQ-012: chứng minh cách che hộp thoại tự hiện. Nếu cách che cần cấu hình thuộc A3/A4 hoặc phải sửa Wine thì **dừng** và cập nhật SPEC bằng `/sdd-update`.
-- Mã thoát nhận được có thể đến từ việc tiến trình bị dừng, không chỉ do chương trình (báo cáo Q12: `wineserver -k` cho exit 1). Q7 vẫn DEFERRED tới `embed-wine` T016.
+- Mã thoát nhận được có thể đến từ việc tiến trình bị dừng, không chỉ do chương trình (báo cáo Q12: `wineserver -k` cho exit 1). Q7 vẫn DEFERRED tới `embed-wine` T016b.
 - Nơi ghi nhớ xác nhận thông báo (REQ-004).
-- Không lập task trùng `embed-wine` T009, T014b, T016.
+- Không lập task trùng `embed-wine` T009a, T009b, T014b, T016a, T016b.
 
 ---
 
@@ -300,7 +303,6 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 | Người dùng chưa dừng được chương trình bị kẹt (S3: không có nút hủy, không giới hạn thời gian) hoặc phiên cũ không hiện sau khi mở lại WinNest (S7) | Chương trình treo chạy mãi, không có cách dừng từ trong WinNest | Chuyển cho A7/A8 |
 | REQ-012 có thể không đạt được nếu không cấu hình prefix (A3/A4) hoặc sửa Wine | Yêu cầu ẩn tên không đạt | Điều kiện dừng ở mục 9 |
 | Tên "wine" trên Dock, Cmd+Tab, menu chưa có feature nhận | Người dùng vẫn thấy tên Wine | Đề xuất feature đóng gói ở mục Giới hạn đã biết |
-| `embed-wine` REQ-020, AC-28 còn câu có chữ "Wine" | Mâu thuẫn với REQ-011 ở luồng kiểm tra runtime | `/sdd-update` SPEC `embed-wine` trước các task giao diện của nó (D1a) |
 | Log tiếp tục sau khi thoát WinNest chưa có cách được chứng minh | REQ-009 có thể không đạt | Q14, mục 9 |
 | Gợi ý xếp hạng sai, người dùng chạy nhầm file (ví dụ file gỡ cài đặt) | Gỡ nhầm hoặc chạy nhầm chương trình | Không tự chạy (REQ-014); file gỡ cài đặt xếp dưới; nhãn chỉ là "Gợi ý" |
 | Ứng dụng đã cài qua trình cài đặt không có cách mở lại từ WinNest | Người dùng phải tự tìm thư mục trong ổ C ảo | Đề xuất giao A3/A4 |
@@ -347,6 +349,10 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 
 ## Changelog
 
+### v0.2.1 (2026-12-05) — DRAFT, chờ review
+
+- Khớp `embed-wine` SPEC v1.2.2, không thêm hành vi: REQ-006, REQ-009 nêu ngoại lệ cho phiên bị bỏ output và lỗi ghi; bảng Error Handling tách ba trường hợp lỗi log; sửa AC-09, AC-12; thêm giới hạn về log; cập nhật dẫn chiếu phiên bản, tên task và bỏ rủi ro câu chữ `embed-wine` REQ-020 đã xử lý. Theo CONTEXT v0.2.1: REQ-007, AC-10 thêm mô tả sự cố; REQ-011, AC-14 nêu che secret.
+
 ### v0.2.0 (2026-12-04) — DRAFT, chờ review
 
 - Theo CONTEXT v0.2.0 (APPROVED, nang, 2026-12-04T21:48:26+07:00): thêm REQ-013 đến REQ-016 (quét thư mục, danh sách chọn có gợi ý, không có file `.exe`, không đọc được thư mục), NFR-05, quy tắc gợi ý và FolderScan ở mục 5, AC-26 đến AC-40; sửa REQ-001 (thư mục chuyển sang REQ-013, gói vẫn bị từ chối), REQ-002 (nhiều mục), REQ-003 (tắt cả chọn thư mục); sửa AC-05, AC-06, AC-18, AC-20; thêm Out of Scope và rủi ro.
@@ -360,20 +366,31 @@ Bất biến: mã thoát không bao giờ đưa phiên vào `khởi chạy thấ
 
 ---
 
+## Change Impact Record
+
+- Changed intent, requirement, architecture, or task assumption: khớp `embed-wine` SPEC v1.2.2 (audit `audit-sdd-fix-embed-wine.md` W-01, W-02). REQ-006: phiên bị bỏ output không có đường tới log. REQ-009: ngoại lệ cho phiên bị bỏ output và phần không ghi được do lỗi ghi. REQ-007, AC-10: thêm mô tả sự cố; REQ-011, AC-14: che secret giữ nguyên (đều là đòi hỏi sẵn có của `embed-wine`). Error Handling, AC-09, AC-12, dẫn chiếu, rủi ro. Bump `patch`.
+- Feature Lock boundary affected: no change. REQ-009 hứa hẹp hơn trước; chưa có code.
+- Material state-change classification: none.
+- Downstream artifacts invalidated: review SPEC v0.2.0; PLAN v0.1.0 (cập nhật cùng đợt); TASKS v1.1.0 (dẫn chiếu phiên bản cũ; T005, T010, T012 cần khớp). CONTEXT sửa cùng đợt (v0.2.1).
+- Required trace, test, and sync actions: `/sdd-lint --feature=wine-run-exe`; `/sdd-sync --feature=wine-run-exe`; `/sdd-trace` khi có code.
+- Review follow-up: Human review CONTEXT v0.2.1, SPEC v0.2.1, PLAN v0.2.0, TASKS v1.1.1.
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/wine-run-exe/SPEC.md` v0.2.0 DRAFT (chưa từng được duyệt)
-- Recommendation: Duyệt SPEC sau khi lint lại không còn cảnh báo cần sửa. Sau khi duyệt, sửa SPEC `embed-wine` (D1a) trên nhánh riêng trước các task giao diện của `embed-wine`.
-- Evidence: CONTEXT v0.2.0 APPROVED (Q16–Q22, B1–B4); báo cáo Q12 APPROVED (kết quả đạt, chưa đạt, chưa kiểm và follow-up phân công A3/A4, A6, A7/A8, đóng gói app); `embed-wine` SPEC v1.1.0 (REQ-001, 003, 014, 016–018, 020, mục 5, mục 6) và PLAN Q8; câu trả lời S1–S8 và A1–A6 của Human ngày 2026-12-04.
-- Risks and assumptions: Methodology `DETAILED`, risk `elevated`. REQ-012 chưa biết đạt được không; REQ-009 chờ PLAN chứng minh; quyền truy cập file thật đã xác nhận; chương trình kẹt chưa dừng được từ WinNest; tên "wine" trên Dock, Cmd+Tab, menu chưa có feature nhận; `embed-wine` REQ-020 còn chữ "Wine". Hành vi "không ghi nhớ được xác nhận" ở REQ-004 do Agent đề xuất, Human giữ khi duyệt lint. Hành vi alias (REQ-001) chưa kiểm. Thời gian chuẩn bị mới đo một lần, không qua WinNest. Giới hạn quét (NFR-05) và quy tắc gợi ý chưa kiểm trên thư mục thật. SemVer: 0.2.0, thêm hành vi khi chưa phát hành.
-- Alternatives considered: Đưa hộp thoại tự hiện ra ngoài phạm vi (S1b, không chọn vì lệch CONTEXT); thêm yêu cầu giữ icon gốc (S2b); nút hủy hoặc giới hạn thời gian khi chuẩn bị (S3b, S3c); chạy nhiều file một lần (S5b); xếp hàng khi runtime chưa sẵn sàng (S6b); hiện phiên cũ khi mở lại (S7b); đặt chỉ tiêu thời gian (S8b).
-- Required human decision: Duyệt, REVISE hoặc REJECT SPEC.
+- Scope: `.sdd/features/wine-run-exe/SPEC.md` v0.2.1 DRAFT
+- Recommendation: Duyệt CONTEXT v0.2.1 trước, rồi SPEC này, PLAN, TASKS. Ghi ngoại lệ độ dài khi duyệt.
+- Evidence: `embed-wine` SPEC v1.2.2 APPROVED & LOCKED (REQ-018, NFR-08, Giới hạn đã biết); PLAN v1.1.0, TASKS v1.1.0 APPROVED; `audit-sdd-fix-embed-wine.md`; lint lượt 5 (`lint-wine-run-exe-r5.md`).
+- Risks and assumptions: Assumption: phiên bị bỏ output không hiện đường tới log. SPEC dài hơn giới hạn 300 dòng (đã quá từ v0.2.0); Human đồng ý ngoại lệ cho bản này, việc tách gọn ghi ở `.sdd/reviews/embed-wine-pending-changes.md` mục 11. Chưa kiểm: REQ-009, REQ-012 qua WinNest, hành vi alias, giá trị quét, macOS hỏi quyền.
+- Alternatives considered: Giữ nguyên REQ-009 "ghi đầy đủ" không ngoại lệ (mâu thuẫn `embed-wine` REQ-018); vẫn hiện đường tới file log dở khi không ghi được phần đầu (`embed-wine` nói bỏ output).
+- Required human decision: Approve hoặc REVISE SPEC v0.2.1, gồm ngoại lệ độ dài.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyet SPEC wine-run-exe v0.2.0, giu cach xu ly thu muc khong doc duoc o REQ-017. REQ-012, hanh vi alias, cac gia tri tam ve quet thu muc va viec macOS hoi quyen chua kiem chung
+- Decision: Duyệt SPEC wine-run-exe v0.2.1; chấp nhận ngoại lệ SPEC dài quá 300 dòng cho bản này, tách gọn ở lượt riêng
 - Reviewer: nang
-- Reviewed at: 2026-12-04T21:55:20+07:00
-- Follow-up: Commit tai lieu, sau do viet PLAN. PLAN phai dung va hoi neu khong chung minh duoc REQ-009 hoac REQ-012
+- Reviewed at: 2026-12-05T09:35:21+07:00
+- Follow-up: Duyệt PLAN wine-run-exe v0.2.0
+
+Lần duyệt trước (v0.2.0): APPROVED, nang, 2026-12-04T21:55:20+07:00, "Duyet SPEC wine-run-exe v0.2.0, giu cach xu ly thu muc khong doc duoc o REQ-017. REQ-012, hanh vi alias, cac gia tri tam ve quet thu muc va viec macOS hoi quyen chua kiem chung"; hết hiệu lực do cập nhật v0.2.1.

@@ -1,9 +1,9 @@
 # CONTEXT — wine-run-exe
 
-# Version: 0.2.0 (DRAFT)
+# Version: 0.2.1 (DRAFT)
 # Status: APPROVED
 # Feature: wine-run-exe
-# Ngày tạo: 2026-12-04
+# Ngày tạo: 2026-12-04 · Cập nhật: 2026-12-05
 
 ---
 
@@ -17,16 +17,16 @@
   - Người dùng được chọn hoặc kéo thả một thư mục. WinNest tìm các file `.exe` trong thư mục (tối đa 4 cấp thư mục con, giá trị tạm) và hiện danh sách gồm tên file và đường dẫn tương đối; file có vẻ là chương trình chính được gợi ý ở đầu, file gỡ cài đặt hoặc file phụ xếp dưới. WinNest không tự chạy khi người dùng chưa chọn, kể cả khi chỉ có một file. Thư mục làm việc là thư mục chứa file được chọn.
   - Thư mục không có file `.exe` thì báo rõ. Không đọc được thư mục được chọn, hoặc người dùng từ chối quyền truy cập khi macOS hỏi, thì báo đúng lý do đó, không hiện như "không có file `.exe`".
   - Trong giai đoạn chuẩn bị có một trạng thái "đang chuẩn bị" cho tới khi chương trình được khởi chạy; câu chữ không dùng chữ "Wine".
-  - Chương trình kết thúc với mã khác 0 được hiện trung tính là "đã kết thúc", kèm mã thoát và đường tới log, không gọi là lỗi.
-  - Khi không khởi chạy được, người dùng nhận thông báo và bước tiếp theo (theo `embed-wine` REQ-017).
+  - Chương trình kết thúc với mã khác 0 được hiện trung tính là "đã kết thúc", kèm mã thoát và đường tới log (phiên bị bỏ output theo `embed-wine` REQ-018 thì không có đường tới log), không gọi là lỗi.
+  - Khi không khởi chạy được, người dùng nhận thông báo, mô tả sự cố và bước tiếp theo (theo `embed-wine` REQ-017).
   - Chạy được nhiều chương trình cùng lúc, mỗi lần chạy một phiên và một log.
-  - Thoát WinNest thì chương trình Windows đang chạy tiếp tục chạy, WinNest không can thiệp, và log của phiên đó vẫn được ghi đầy đủ.
-  - Nơi nào `embed-wine` hiện "Wine không khởi động được", người dùng thấy "WinNest chưa khởi chạy được phần mềm Windows" (sửa ở SPEC `embed-wine`).
+  - Thoát WinNest thì chương trình Windows đang chạy tiếp tục chạy, WinNest không can thiệp, và log của phiên đó vẫn được ghi đầy đủ, trừ phiên bị bỏ output theo `embed-wine` REQ-018 và phần output không ghi được do lỗi ghi.
+  - Nơi nào `embed-wine` hiện "Wine không khởi động được", người dùng thấy "WinNest chưa khởi chạy được phần mềm Windows" (đã sửa ở SPEC `embed-wine` v1.2.2).
   - Trước lần chạy đầu, người dùng thấy một lần thông báo rằng chương trình Windows đọc và ghi được file trên máy; câu chữ không dùng chữ "Wine".
-  - Khi dùng bình thường, người dùng cuối không thấy tên hay logo Wine trên giao diện của WinNest và trên các hộp thoại do lớp tương thích tự hiện (ví dụ chuẩn bị môi trường, chương trình bị sập). Màn hình xem log không thuộc phạm vi này: log giữ nguyên nội dung kỹ thuật. Wine chỉ được nêu ở trang Giấy phép kèm thông tin theo LGPL; trang đó thuộc một feature riêng, làm trước phát hành.
+  - Khi dùng bình thường, người dùng cuối không thấy tên hay logo Wine trên giao diện của WinNest và trên các hộp thoại do lớp tương thích tự hiện (ví dụ chuẩn bị môi trường, chương trình bị sập). Màn hình xem log không thuộc phạm vi này: log giữ nguyên nội dung kỹ thuật (việc che secret theo `embed-wine` SPEC mục 5 giữ nguyên). Wine chỉ được nêu ở trang Giấy phép kèm thông tin theo LGPL; trang đó thuộc một feature riêng, làm trước phát hành.
   - Ứng dụng Windows giữ tên và icon gốc của nó. Mức đạt được trên Dock và thanh menu: Q12.
   - Nghiệm thu: chạy được Notepad++ bản portable trên máy thử M1 Pro.
-- Boundaries (bao gồm): chức năng A2 — chạy file `.exe` bằng Wine runtime đã cài; ẩn tên và logo Wine trên giao diện và hộp thoại tự hiện liên quan tới những gì feature này làm. Yêu cầu ẩn tên cũng áp dụng cho `embed-wine`, được thực hiện bằng cách cập nhật SPEC của feature đó.
+- Boundaries (bao gồm): chức năng A2 — chạy file `.exe` bằng Wine runtime đã cài; ẩn tên và logo Wine trên giao diện và hộp thoại tự hiện liên quan tới những gì feature này làm. Yêu cầu ẩn tên cũng áp dụng cho `embed-wine`, được thực hiện bằng cách cập nhật SPEC của feature đó (đã làm, v1.2.2).
 - Exclusions: A3, A4 (môi trường ứng dụng); A5 (thư viện runtime); A6 (đồ họa); A7; A8 (dừng và log). Không làm lại việc tải, kiểm chứng, cài, rollback Wine của `embed-wine`. Đổi tên và icon mà Wine hiện trên Dock hoặc thanh menu thuộc phần đóng gói app, chưa nằm trong A1–A8. Không nhận `.msi`, `.bat`, `.lnk`; không mở file nén; không có danh sách ứng dụng đã cài qua trình cài đặt (đề xuất A3/A4); icon của từng file trong danh sách chọn là cải tiến để sau; không mở trực tiếp từ Finder; không giới hạn quyền truy cập file. Trang Giấy phép (feature riêng). Ẩn tên Wine trong nội dung log. Tự build hoặc sửa Wine.
 - Decision owner: Human project owner (nang).
 
@@ -39,12 +39,14 @@
 | REQ-018, NFR-06 | Ghi log mỗi phiên chạy, xoay vòng log (tổng 50 MiB, PLAN Q6) | Áp dụng cho mọi lần chạy; A2 không thêm tính năng log (A8 ngoài phạm vi) |
 | REQ-001, 003, 014, 015, 020 | Điều kiện trước khi Wine chạy được | Tiền điều kiện, không viết lại |
 | PLAN Q8 | Lỗi khởi động ở REQ-017 là không tạo được process `wine`; không dùng exit code của phần mềm Windows | Khớp với ghi chú exit=1 |
-| PLAN mục 3, TASKS T009, T014b, T016 | `LaunchUseCase`, màn hình chọn `.exe`, thử tay Notepad và Notepad++ | Đã được lập task; A2 không được lập task trùng |
+| PLAN mục 3, TASKS T009a, T009b, T014b, T016a, T016b | `LaunchUseCase`, giao diện runtime, thử tay Notepad và Notepad++ | Đã được lập task; A2 không được lập task trùng. Màn hình chọn `.exe` đã chuyển hẳn sang feature này |
 | PLAN Q1, audit W-01 | `Z:` → `/` và thư mục cá nhân nối vào prefix: rủi ro chấp nhận tạm cho `embed-wine`; quyết định lại ở CONTEXT `app-environment` và trước phát hành | Kế thừa, thêm thông báo một lần (Q10) |
-| REQ-018 | WinNest ghi toàn bộ stdout, stderr của mỗi phiên chạy | Phải giữ đúng cả khi chương trình chạy tiếp sau khi thoát WinNest (Q14); cách làm chờ PLAN chứng minh. Nội dung log không bị che tên (Q13) |
-| REQ-020, AC-28 | Thông báo nguyên văn "Wine không khởi động được" | Đổi thành "WinNest chưa khởi chạy được phần mềm Windows" qua `/sdd-update` SPEC `embed-wine` (D1, D2); chưa thực hiện |
+| REQ-018 | WinNest ghi toàn bộ stdout, stderr của mỗi phiên chạy | Phải giữ đúng cả khi chương trình chạy tiếp sau khi thoát WinNest (Q14); cách làm chờ PLAN chứng minh. Ngoại lệ theo REQ-018 hiện hành: phiên bị bỏ output và lỗi ghi (Q14 bổ sung). Nội dung log không bị che tên (Q13); che secret vẫn áp dụng |
+| REQ-020, AC-28 | Thông báo nguyên văn "Wine không khởi động được" | Đổi thành "WinNest chưa khởi chạy được phần mềm Windows" qua `/sdd-update` SPEC `embed-wine` (D1, D2); đã thực hiện ở v1.2.2 |
 
 Trạng thái phụ thuộc (2026-12-04): `embed-wine` có SPEC, PLAN, TASKS `APPROVED`; chưa task nào chạy, repository chưa có code Swift.
+
+Cập nhật 2026-12-05: `embed-wine` SPEC v1.2.2, PLAN v1.1.0, TASKS v1.1.0 `APPROVED`; vẫn chưa có code Swift.
 
 ## Bằng chứng từ thử nghiệm
 
@@ -108,7 +110,7 @@ Trạng thái phụ thuộc (2026-12-04): `embed-wine` có SPEC, PLAN, TASKS `AP
 
 Human trả lời Q1–Q11 và Q13–Q15 ngày 2026-12-04.
 
-Quyết định kèm theo: D1 — yêu cầu ẩn tên Wine áp dụng cả cho `embed-wine`, sửa SPEC bằng `/sdd-update` (chưa sửa); D2 — câu thay thế là "WinNest chưa khởi chạy được phần mềm Windows"; D3 — kiểm chứng Q12 trước `/sdd-spec`.
+Quyết định kèm theo: D1 — yêu cầu ẩn tên Wine áp dụng cả cho `embed-wine`, sửa SPEC bằng `/sdd-update` (đã sửa ở v1.2.2); D2 — câu thay thế là "WinNest chưa khởi chạy được phần mềm Windows"; D3 — kiểm chứng Q12 trước `/sdd-spec`.
 
 | # | Vấn đề | Quyết định | Disposition |
 | :--- | :--- | :--- | :--- |
@@ -118,14 +120,14 @@ Quyết định kèm theo: D1 — yêu cầu ẩn tên Wine áp dụng cả cho 
 | Q4 | Đối số, thư mục làm việc | (a) Không nhập đối số; thư mục làm việc là thư mục chứa file | RESOLVED |
 | Q5 | Trạng thái chuẩn bị | (a) Một trạng thái "đang chuẩn bị", không dùng chữ "Wine" | RESOLVED; cách nhận biết chuẩn bị đã xong kiểm chứng ở PLAN |
 | Q6 | Mã thoát khác 0 | (a) "Đã kết thúc", kèm mã thoát và đường tới log, không gọi là lỗi | RESOLVED |
-| Q7 | Cách đóng Notepad ở lần `exit=1` | (c) Không nhớ | DEFERRED — đo lại ở `embed-wine` T016, ghi vào báo cáo thử tay |
+| Q7 | Cách đóng Notepad ở lần `exit=1` | (c) Không nhớ | DEFERRED — đo lại ở `embed-wine` T016b, ghi vào báo cáo thử tay |
 | Q8 | Chạy đồng thời | (a) Cho chạy nhiều chương trình, mỗi lần một phiên và một log | RESOLVED |
 | Q9 | Thoát WinNest khi còn chương trình chạy | (a) Chương trình tiếp tục chạy | RESOLVED; hệ quả với log ở Q14 |
 | Q10 | Rủi ro truy cập file | (b) Kế thừa rủi ro chấp nhận tạm; thông báo một lần trước lần chạy đầu, không dùng chữ "Wine" | RESOLVED; quyết định lại ở `app-environment` và trước phát hành |
 | Q11 | Phần mềm nghiệm thu | (a) Notepad++ bản portable | RESOLVED |
 | Q12 | Dock và thanh menu có hiện tên hoặc logo Wine khi chạy ứng dụng Windows không; tên và icon gốc của ứng dụng có hiện không | Chưa biết. Đổi tên và icon thuộc phần đóng gói app, chưa nằm trong A1–A8. Kiểm chứng bằng chạy thật **trước `/sdd-spec`** (D3), gồm cả các hộp thoại tự hiện ở Q13; mỗi lần chạy cần Human cho phép | DEFERRED — bắt buộc xong trước `/sdd-spec` |
 | Q13 | "Dùng bình thường" gồm những gì | (b) Giao diện WinNest và hộp thoại do lớp tương thích tự hiện; log giữ nguyên | RESOLVED; che được hộp thoại hay không chờ kiểm chứng Q12 |
-| Q14 | Log khi chương trình chạy tiếp sau khi thoát WinNest | (b) Log vẫn được ghi đầy đủ. Nếu PLAN không chứng minh được một cách đơn giản thì **phải hỏi lại Human**; Agent không tự đổi sang phương án chấp nhận log dừng | RESOLVED, có điều kiện dừng ở PLAN |
+| Q14 | Log khi chương trình chạy tiếp sau khi thoát WinNest | (b) Log vẫn được ghi đầy đủ. Nếu PLAN không chứng minh được một cách đơn giản thì **phải hỏi lại Human**; Agent không tự đổi sang phương án chấp nhận log dừng | RESOLVED, có điều kiện dừng ở PLAN. Bổ sung 2026-12-05: Human đồng ý hai ngoại lệ theo `embed-wine` REQ-018 (phiên bị bỏ output, không có đường tới log; phần output không ghi được do lỗi ghi) |
 | Q15 | Trang Giấy phép thuộc đâu | (a) Feature riêng, làm trước phát hành; gắn với `embed-wine` CONTEXT Q3 | RESOLVED |
 | Q16 | Độ sâu quét thư mục | (a) Tối đa 4 cấp thư mục con (giá trị tạm, chỉnh sau khi thử) | RESOLVED (v0.2.0) |
 | Q17 | Thư mục quá lớn | (a) Giới hạn tạm 10.000 mục hoặc 10 giây; vượt thì dừng, hiện file đã tìm được kèm "Chưa quét hết thư mục"; có nút hủy khi quét | RESOLVED (v0.2.0); giá trị chỉnh sau khi đo |
@@ -152,20 +154,20 @@ Assumption được Human đồng ý (v0.2.0): B1 — sau khi chọn trong danh 
 - Definition of Done understood: như Intent Packet, nghiệm thu bằng Notepad++ portable trên M1 Pro.
 - Boundaries and exclusions understood: chỉ A2; không làm môi trường ứng dụng, thư viện runtime, đồ họa, A7, dừng và log, đóng gói tên/icon; không sửa `embed-wine` trong bước này.
 - Assumptions and unknowns: Không có assumption được coi là đã duyệt. Chưa kiểm chứng: tên và icon trên Dock/thanh menu, khi nào hộp thoại có chữ "Wine" hiện ra và có che được không, chạy `.exe` bên ngoài và chương trình 32-bit, hộp thoại quyền của macOS, nguyên nhân `exit=1`, thời gian tạo prefix mới, cách ghi log đầy đủ sau khi thoát WinNest.
-- Material questions and disposition: Q1–Q6, Q8–Q11, Q13–Q22 RESOLVED; Q7 DEFERRED (T016); Q12 đã kiểm chứng (`.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md` APPROVED).
-- Consistency check: Intent Packet không chứa solution kỹ thuật. Điểm chưa khớp với artifact đã duyệt: REQ-020/AC-28 của `embed-wine` còn nêu chữ "Wine" cho tới khi SPEC đó được cập nhật. REQ-018 giữ nguyên theo Q14(b). Phạm vi trùng REQ-017 đã xử lý bằng Q1(a). Yêu cầu ẩn tên ở hộp thoại tự hiện và giữ tên, icon gốc **chưa biết có đạt được** nếu không đóng gói thêm hoặc sửa Wine (ngoài phạm vi); Q12 phải trả lời trước khi viết SPEC.
+- Material questions and disposition: Q1–Q6, Q8–Q11, Q13–Q22 RESOLVED; Q7 DEFERRED (T016b); Q12 đã kiểm chứng (`.sdd/reviews/verify-q12-wine-run-exe-2026-12-04.md` APPROVED).
+- Consistency check: Intent Packet không chứa solution kỹ thuật. REQ-020/AC-28 của `embed-wine` đã đổi câu ở v1.2.2. Q14(b) giữ, với hai ngoại lệ theo `embed-wine` REQ-018. Phạm vi trùng REQ-017 đã xử lý bằng Q1(a). Yêu cầu ẩn tên ở hộp thoại tự hiện và giữ tên, icon gốc **chưa biết có đạt được** nếu không đóng gói thêm hoặc sửa Wine (ngoài phạm vi); Q12 phải trả lời trước khi viết SPEC.
 
 ---
 
 ## Change Impact Record
 
-- Changed intent, requirement, architecture, or task assumption: Thêm cách đưa vào là một thư mục; WinNest quét file `.exe` (Q16–Q22, B1–B4) và hiện danh sách chọn có gợi ý. Thêm ngoài phạm vi: file nén, danh sách ứng dụng đã cài (đề xuất A3/A4), icon trong danh sách (cải tiến sau).
-- Feature Lock boundary affected: SPEC v0.1.0 còn `DRAFT`, chưa lock. Luật L-06 của SPEC (từ chối thư mục có tên đuôi `.exe`) bị thay bởi Q21.
-- Material state-change classification: none (chỉ đọc thư mục người dùng chọn; không ghi).
-- Downstream artifacts invalidated: `SPEC.md` v0.1.0 DRAFT (REQ-001, REQ-002, REQ-003, Data Model, Error Handling, AC, Out of Scope, Rủi ro); `.sdd/reviews/lint-wine-run-exe.md` và `lint-wine-run-exe-r2.md` phải lint lại sau khi sửa SPEC. Chưa có PLAN, TASKS, code.
-- Spec revision required: yes — evidence: REQ-001 hiện từ chối thư mục; chưa có yêu cầu quét và danh sách chọn.
-- Required trace, test, and sync actions: sửa SPEC DRAFT trực tiếp (chưa duyệt, chưa commit, không cần `/sdd-update` cho SPEC), `/sdd-lint`, `/sdd-sync`; không cần `/sdd-trace` (chưa có code).
-- Review follow-up: Human duyệt CONTEXT v0.2.0 bằng `/sdd-review --feature=wine-run-exe --artifact=context`.
+- Changed intent, requirement, architecture, or task assumption: khớp `embed-wine` v1.2.2 (Human đồng ý Q1–Q4 ngày 2026-12-05): ngoại lệ log và đường tới log; mô tả sự cố khi không khởi chạy được; che secret trong log; dẫn chiếu và tên task mới. Bản v0.2.0 (thêm chọn thư mục, Q16–Q22) đã duyệt.
+- Feature Lock boundary affected: không thêm phạm vi; Definition of Done về log hẹp hơn theo ngoại lệ.
+- Material state-change classification: none.
+- Spec revision required: yes — evidence: REQ-007, REQ-011; SPEC v0.2.1 sửa cùng đợt.
+- Downstream artifacts invalidated: review CONTEXT v0.2.0; SPEC, PLAN, TASKS sửa cùng đợt, cần duyệt lại. Chưa có code.
+- Required trace, test, and sync actions: `/sdd-lint`, `/sdd-sync`; `/sdd-trace` N/A (chưa có code).
+- Review follow-up: Human duyệt CONTEXT v0.2.1, rồi SPEC, PLAN, TASKS.
 
 ## Rủi ro bổ sung (v0.2.0)
 
@@ -179,19 +181,21 @@ Assumption được Human đồng ý (v0.2.0): B1 — sau khi chọn trong danh 
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/wine-run-exe/CONTEXT.md` v0.2.0 (cập nhật từ v0.1.0 APPROVED qua `/sdd-update --artifact=context`)
-- Recommendation: Duyệt CONTEXT v0.2.0; sau đó sửa SPEC DRAFT theo Q16–Q22, B1–B4 và lint lại.
-- Evidence: yêu cầu của Human ngày 2026-12-04 (chọn thư mục, danh sách chọn, ngoài phạm vi file nén và danh sách ứng dụng đã cài); câu trả lời C1–C7 (đều a), B1–B4 và bổ sung C4, C5; CONTEXT v0.1.0 APPROVED; báo cáo Q12 APPROVED; SPEC v0.1.0 DRAFT.
-- Risks and assumptions: xem "Rủi ro bổ sung (v0.2.0)" và mục rủi ro của v0.1.0. Giới hạn quét (4 cấp, 10.000 mục, 10 giây) là giá trị tạm. Hỏi quyền của macOS chưa kiểm.
-- Alternatives considered: Chỉ quét cấp đầu (C1b); từ chối thư mục lớn (C2b); xếp hạng theo thông tin trong file (C3b); hiện icon (C4b); đi theo alias, symlink (C5b); giữ L-06 (C6b); gộp nhiều mục (C7b).
-- Required human decision: Duyệt, REVISE hoặc REJECT CONTEXT v0.2.0.
+- Scope: `.sdd/features/wine-run-exe/CONTEXT.md` v0.2.1 (patch qua `/sdd-update --artifact=context`)
+- Recommendation: Duyệt CONTEXT v0.2.1, rồi SPEC v0.2.1.
+- Evidence: câu trả lời "Đồng ý cả 5" ngày 2026-12-05; `embed-wine` SPEC v1.2.2 REQ-017, REQ-018, REQ-025, mục 5; `audit-sdd-fix-embed-wine.md`.
+- Risks and assumptions: Như "Rủi ro bổ sung (v0.2.0)". Lỗi ghi log giữa chừng không được phát hiện; phải xem lại trước phát hành.
+- Alternatives considered: Giữ CONTEXT cũ và chỉ sửa SPEC (SPEC lệch CONTEXT Q14).
+- Required human decision: Approve, REVISE hoặc REJECT CONTEXT v0.2.1.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyet CONTEXT v0.2.0, them chon va keo tha thu muc
+- Decision: Duyệt CONTEXT wine-run-exe v0.2.1: khớp embed-wine v1.2.2, đồng ý hai ngoại lệ về log ở Q14, mô tả sự cố, che secret
 - Reviewer: nang
-- Reviewed at: 2026-12-04T21:48:26+07:00
-- Follow-up: Sua SPEC theo CONTEXT moi, chay lai sdd-lint, roi cho duyet SPEC
+- Reviewed at: 2026-12-05T09:35:21+07:00
+- Follow-up: Duyệt SPEC wine-run-exe v0.2.1
+
+Lần duyệt trước (v0.2.0): APPROVED, nang, 2026-12-04T21:48:26+07:00, "Duyet CONTEXT v0.2.0, them chon va keo tha thu muc"; hết hiệu lực do cập nhật v0.2.1.
 
 Lần duyệt trước (v0.1.0): APPROVED, nang, 2026-12-04T13:52:22+07:00, "Duyet CONTEXT wine-run-exe; Q13b Q14b Q15a D1a D2a D3a; an ten va logo Wine khi dung binh thuong"; hết hiệu lực do cập nhật v0.2.0.

@@ -1,9 +1,9 @@
 # TASKS — wine-run-exe
 
-# Version: 1.1.0 (DRAFT)
+# Version: 1.1.1 (DRAFT)
 # Status: APPROVED
-# Plan: `.sdd/features/wine-run-exe/PLAN.md` v0.1.0 APPROVED (nang, 2026-12-04T22:52:20+07:00)
-# Spec: `.sdd/features/wine-run-exe/SPEC.md` v0.2.0 APPROVED & LOCKED
+# Plan: `.sdd/features/wine-run-exe/PLAN.md` v0.2.0 (trạng thái xem header của PLAN)
+# Spec: `.sdd/features/wine-run-exe/SPEC.md` v0.2.1 (trạng thái xem header của SPEC)
 # Depth: DETAILED · Risk posture: elevated
 # `embed-wine`: SPEC v1.2.2, PLAN v1.1.0, TASKS v1.1.0 (APPROVED, nang, 2026-12-05T09:10:00+07:00)
 # Ngày tạo: 2026-12-04 · Cập nhật: 2026-12-05
@@ -77,7 +77,7 @@
 
 ### T004 — Thông báo truy cập file và bắt đầu phiên (PLAN W04, phần 1)
 - Intent reference: REQ-001, REQ-004, REQ-007, REQ-014.
-- Input and expected outcome: Yêu cầu chạy → hỏi xác nhận nếu chưa có, ghi nhớ; hủy hoặc đóng → không chạy; ghi nhớ lỗi → vẫn chạy lần đó; đang hiện thông báo thì không nhận yêu cầu mới; kiểm lại file và runtime; gọi `LaunchUseCase` với thư mục làm việc là thư mục chứa file; không tạo được tiến trình → câu của REQ-007 kèm bước tiếp theo. Test với port giả: AC-07, AC-10, AC-21, AC-22, AC-28, AC-30. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-001` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-004` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-007` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-014`.
+- Input and expected outcome: Yêu cầu chạy → hỏi xác nhận nếu chưa có, ghi nhớ; hủy hoặc đóng → không chạy; ghi nhớ lỗi → vẫn chạy lần đó; đang hiện thông báo thì không nhận yêu cầu mới; kiểm lại file và runtime; gọi `LaunchUseCase` với thư mục làm việc là thư mục chứa file; không tạo được tiến trình → câu của REQ-007 kèm mô tả sự cố và bước tiếp theo. Test với port giả: AC-07, AC-10, AC-21, AC-22, AC-28, AC-30. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-001` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-004` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-007` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-014`.
 - Layer and file boundary: `Sources/WinNestUsecase/FileAccessNoticeUseCase.swift`, `Sources/WinNestUsecase/RunSessionUseCase.swift`, `Tests/WinNestUsecaseTests/WineRunExe/RunStartTests.swift`
 - Owner and dependencies: nang; blockedBy T002; `embed-wine`/T009a, T009b **bản đã sửa và duyệt lại**.
 - Estimated effort: 3 giờ
@@ -92,7 +92,7 @@
 
 ### T005 — Vòng đời phiên, nhiều phiên và cảnh báo log (PLAN W04, phần 2)
 - Intent reference: REQ-005, REQ-006, REQ-008, REQ-009, REQ-010; `embed-wine` REQ-018, NFR-08, AC-40; PLAN mục 12 Q3, Q4.
-- Input and expected outcome: Phiên đi từ "Đang chuẩn bị" sang "đã khởi chạy" khi port cửa sổ báo, sang "Đã kết thúc" kèm mã thoát hoặc "không có mã thoát"; bị signal tính là không có mã thoát; nhiều phiên độc lập; chỉ giữ trong bộ nhớ; thoát không gọi gì tới tiến trình con. Cảnh báo khi không tạo được file log hoặc không ghi được phần đầu (vẫn chạy, bỏ output); kiểm dung lượng trống mỗi 10 giây, dưới 10 MiB (giá trị tạm) thì cảnh báo rằng log có thể không còn được ghi đủ, không dừng chương trình. Cảnh báo dung lượng chỉ áp cho phiên bắt đầu trong lần mở WinNest hiện tại. Kiểm `embed-wine` AC-40 bằng `DiskSpacePort` và đồng hồ giả: có phiên của lần mở này và dung lượng dưới ngưỡng → cảnh báo, phiên không bị dừng; chỉ còn chương trình chạy từ lần mở trước → không cảnh báo. Test: AC-08, AC-09, AC-11, AC-13, AC-23, AC-24, hai cảnh báo của Q4, và `embed-wine` AC-40. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-006` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-008` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-009` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-010` `@ears .sdd/features/embed-wine/SPEC.md#REQ-018`.
+- Input and expected outcome: Phiên đi từ "Đang chuẩn bị" sang "đã khởi chạy" khi port cửa sổ báo, sang "Đã kết thúc" kèm mã thoát hoặc "không có mã thoát"; bị signal tính là không có mã thoát; nhiều phiên độc lập; chỉ giữ trong bộ nhớ; thoát không gọi gì tới tiến trình con. Cảnh báo khi không tạo được file log hoặc không ghi được phần đầu (vẫn chạy, bỏ output, phiên không có đường tới log kể cả khi đã kết thúc); kiểm dung lượng trống mỗi 10 giây, dưới 10 MiB (giá trị tạm) thì cảnh báo rằng log có thể không còn được ghi đủ, không dừng chương trình. Cảnh báo dung lượng chỉ áp cho phiên bắt đầu trong lần mở WinNest hiện tại. Kiểm `embed-wine` AC-40 bằng `DiskSpacePort` và đồng hồ giả: có phiên của lần mở này và dung lượng dưới ngưỡng → cảnh báo, phiên không bị dừng; chỉ còn chương trình chạy từ lần mở trước → không cảnh báo. Test: AC-08, AC-09 (gồm phiên bị bỏ output không có đường tới log), AC-11, AC-13, AC-23, AC-24, hai cảnh báo của Q4, và `embed-wine` AC-40. `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-005` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-006` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-008` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-009` `@ears .sdd/features/wine-run-exe/SPEC.md#REQ-010` `@ears .sdd/features/embed-wine/SPEC.md#REQ-018`.
 - Layer and file boundary: `Sources/WinNestUsecase/SessionMonitor.swift`, `Sources/WinNestUsecase/RunSessionUseCase.swift`, `Tests/WinNestUsecaseTests/WineRunExe/SessionLifecycleTests.swift`
 - Owner and dependencies: nang; blockedBy T004; `embed-wine`/T013d (`DiskSpacePort`).
 - Estimated effort: 3,5 giờ
@@ -167,7 +167,7 @@
 
 ### T010 — Giao diện thông báo truy cập file và danh sách phiên (PLAN W08)
 - Intent reference: REQ-004 đến REQ-008, REQ-010, REQ-011.
-- Input and expected outcome: Hộp thông báo hai nút đúng câu của REQ-004; danh sách phiên với "Đang chuẩn bị" (không nút hủy), "Lần đầu có thể mất vài phút", "Đã kết thúc" kèm mã thoát và đường tới log, câu của REQ-007, cảnh báo log; không logo hay chữ "Wine" ngoài nội dung log. Kiểm tự động: build, test hồi quy, lint; hành vi (AC-07, AC-08, AC-09, AC-14) kiểm tay ở T012.
+- Input and expected outcome: Hộp thông báo hai nút đúng câu của REQ-004; danh sách phiên với "Đang chuẩn bị" (không nút hủy), "Lần đầu có thể mất vài phút", "Đã kết thúc" kèm mã thoát và đường tới log (phiên bị bỏ output thì không hiện đường tới log), câu của REQ-007 kèm mô tả sự cố và bước tiếp theo, cảnh báo log; không logo hay chữ "Wine" ngoài nội dung log. Kiểm tự động: build, test hồi quy, lint; hành vi (AC-07, AC-08, AC-09, AC-14) kiểm tay ở T012.
 - Layer and file boundary: `Sources/WinNestInterface/Launch/Sessions/**`
 - Owner and dependencies: nang; blockedBy T005; `embed-wine`/T014b **đã sửa và duyệt lại**.
 - Estimated effort: 3 giờ
@@ -197,7 +197,7 @@
 
 ### T012 — Thử tay nghiệm thu qua WinNest (PLAN W10, phần 1)
 - Intent reference: AC-01, AC-02, AC-06, AC-07, AC-08, AC-09, AC-12, AC-14, AC-15, AC-16, AC-17, AC-19, AC-20, AC-26, AC-40, AC-43, AC-44.
-- Input and expected outcome: Human chạy app thật trên Mac, chỉ với file nháp và bản Notepad++ portable tải cho việc thử: chọn và kéo thả, đường dẫn tiếng Việt, alias thật, thư mục Notepad++, hỏi quyền của macOS, thoát WinNest khi chương trình còn chạy rồi đọc log, rà chữ "Wine", tạo môi trường mới và gây sập bằng `rundll32.exe kernel32.dll,DebugBreak`, chạy Notepad++ trên prefix chuẩn bị theo cách mới; kiểm các hành vi giao diện AC-06 đến AC-09, AC-43, AC-44. Mỗi mục ghi đạt, không đạt hoặc chưa kiểm. REQ-009 hoặc REQ-012 không đạt: dừng và hỏi.
+- Input and expected outcome: Human chạy app thật trên Mac, chỉ với file nháp và bản Notepad++ portable tải cho việc thử: chọn và kéo thả, đường dẫn tiếng Việt, alias thật, thư mục Notepad++, hỏi quyền của macOS, thoát WinNest khi chương trình còn chạy rồi đọc log (AC-12 chỉ áp cho phiên không bị bỏ output và không gặp lỗi ghi), rà chữ "Wine", tạo môi trường mới và gây sập bằng `rundll32.exe kernel32.dll,DebugBreak`, chạy Notepad++ trên prefix chuẩn bị theo cách mới; kiểm các hành vi giao diện AC-06 đến AC-09, AC-43, AC-44. Mỗi mục ghi đạt, không đạt hoặc chưa kiểm. REQ-009 hoặc REQ-012 không đạt: dừng và hỏi.
 - Layer and file boundary: `.sdd/reviews/manual-test-wine-run-exe-<ngày>.md`; không sửa code
 - Owner and dependencies: nang; blockedBy T011; `embed-wine`/T016a.
 - Estimated effort: 4 giờ
@@ -327,31 +327,31 @@ Chưa có Execution Record hoặc Action Record.
 
 ## Change Impact Record
 
-- Changed intent, requirement, architecture, or task assumption: theo `.sdd/reviews/embed-wine-pending-changes.md` mục 8, 10. Điều kiện chờ: T002 thêm `embed-wine`/T003b; T004, T007, T008 đổi T009 thành T009a, T009b; T005 đổi T006a thành T013d; T007 chờ T013c (thay Q3); T012 đổi T016 thành T016a. T002 dùng lại câu D2a. T005 thêm kiểm `embed-wine` AC-40 và `@ears` tới `embed-wine` REQ-018. Ước lượng giờ không đổi.
-- Feature Lock boundary affected: no change (AC-40 là hành vi `embed-wine` đã khóa, làm cùng phần theo dõi phiên).
+- Changed intent, requirement, architecture, or task assumption: khớp SPEC v0.2.1, PLAN v0.2.0: header; T004 (mô tả sự cố, Human đồng ý 2026-12-05); T005 (phiên bị bỏ output không có đường tới log, AC-09); T010 (đường tới log, mô tả sự cố); T012 (phạm vi AC-12). Task, giờ, điều kiện chờ không đổi.
+- Feature Lock boundary affected: no change.
 - Material state-change classification: none.
-- Downstream artifacts invalidated: review TASKS v1.0.0. Chưa có code, test, Execution Record. PLAN v0.1.0 còn ghi tên task `embed-wine` cũ (mục 2.1, 9); không sửa trong lượt này, TASKS này thay các tham chiếu đó.
+- Downstream artifacts invalidated: review TASKS v1.1.0. Chưa có code, test, Execution Record.
 - Required trace, test, and sync actions: `/sdd-sync --feature=wine-run-exe`; `/sdd-trace` N/A (chưa có code).
-- Review follow-up: Human trả lời Q5, review TASKS v1.1.0.
-
----
+- Review follow-up: Human review CONTEXT, SPEC, PLAN, rồi TASKS v1.1.1.
 
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/wine-run-exe/TASKS.md` v1.1.0 DRAFT: 13 task, 45,5 giờ; chỉ sửa điều kiện chờ và việc kiểm `embed-wine` AC-40
-- Recommendation: Trả lời Q5, duyệt TASKS. Duyệt TASKS chưa cấp quyền thực thi.
-- Evidence: `embed-wine` TASKS v1.1.0 APPROVED, PLAN v1.1.0 APPROVED, SPEC v1.2.2 APPROVED & LOCKED; `.sdd/reviews/embed-wine-pending-changes.md` mục 7, 8, 10.
-- Risks and assumptions: Assumption Q5. T005 giữ ước lượng 3,5 giờ dù thêm kiểm AC-40 (đoán). T005 gắn `@ears` sang feature khác nên cần trace cả hai feature. Chưa có `Package.swift` nên chưa chạy lệnh nào.
-- Alternatives considered: Tách task mới cho AC-40 (không chọn: cùng file `SessionMonitor`, danh sách theo dõi giao cho T005).
-- Required human decision: Q5; Approve hoặc REVISE TASKS v1.1.0.
+- Scope: `.sdd/features/wine-run-exe/TASKS.md` v1.1.1 DRAFT: 13 task, 45,5 giờ
+- Recommendation: Duyệt sau CONTEXT, SPEC, PLAN. Duyệt TASKS chưa cấp quyền thực thi.
+- Evidence: SPEC v0.2.1, PLAN v0.2.0; `embed-wine` TASKS v1.1.0 APPROVED.
+- Risks and assumptions: Ước lượng không đổi (đoán). Chưa chạy lệnh swift nào vì chưa có `Package.swift`.
+- Alternatives considered: Không sửa T004 vì đã dẫn AC-10 (Human chọn sửa).
+- Required human decision: Approve hoặc REVISE TASKS v1.1.1.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyet TASKS wine-run-exe v1.1.0: cap nhat dieu kien cho embed-wine va them kiem embed-wine AC-40 o T005; Q5 theo de xuat
+- Decision: Duyệt TASKS wine-run-exe v1.1.1: sửa header, T004, T005, T010, T012
 - Reviewer: nang
-- Reviewed at: 2026-12-05T09:14:36+07:00
-- Follow-up: Chay sdd-sync, roi commit tai lieu
+- Reviewed at: 2026-12-05T09:35:21+07:00
+- Follow-up: Chạy sdd-sync, rồi commit tài liệu
+
+Lần duyệt trước (v1.1.0): APPROVED, nang, 2026-12-05T09:14:36+07:00, "Duyet TASKS wine-run-exe v1.1.0: cap nhat dieu kien cho embed-wine va them kiem embed-wine AC-40 o T005; Q5 theo de xuat"; hết hiệu lực do cập nhật v1.1.1.
 
 Lần duyệt trước (v1.0.0): APPROVED, nang, 2026-12-04T23:38:38+07:00, "Duyet 13 task wine-run-exe, dong y Q1-Q4 theo de xuat. Muc ghi gioi han o Q4 phai xem lai truoc phat hanh"; hết hiệu lực do cập nhật v1.1.0.
