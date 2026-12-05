@@ -196,10 +196,66 @@
 - Residual blocker: `agents-edit.md` PENDING; XcodeGen chưa cài
 - Sync-back decision: Không cần `/sdd-trace` (chưa có code)
 
+## SDD SYNC — lượt 8 (2026-12-05)
+
+- Feature: wine-run-exe
+- Reason: CONTEXT v0.2.1, SPEC v0.2.1, PLAN v0.2.0, TASKS v1.1.1 DRAFT sau `/sdd-update` (audit W-01 đến W-03, Human trả lời Q1–Q5)
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe
+- Owner: Human project owner
+- Consumers: none (shared contract); phụ thuộc task của `embed-wine`
+- Compatibility: compatible
+- Evidence: header bốn artifact `Status: DRAFT`, review `PENDING`
+- Unresolved decision: review bốn artifact
+- Next trace/sync step: N/A (chưa có code)
+
+## Action Record — sync-wine-run-exe-8
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Bước sync do Change Impact Record yêu cầu; sửa dòng registry `wine-run-exe`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: N/A (không ghi shared contract)
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status ghi CONTEXT, SPEC, PLAN, TASKS đang DRAFT
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: bốn artifact chưa duyệt
+- Sync-back decision: Không cần `/sdd-trace` (chưa có code)
+
+## SDD SYNC — lượt 9 (2026-12-05)
+
+- Feature: wine-run-exe
+- Reason: Human duyệt CONTEXT v0.2.1, SPEC v0.2.1, PLAN v0.2.0, TASKS v1.1.1 và lint lượt 5
+- Contract: N/A (registry-only; `.sdd/shared_context.md` không đổi)
+- Producer: wine-run-exe
+- Owner: Human project owner
+- Consumers: none (shared contract); phụ thuộc task của `embed-wine`
+- Compatibility: compatible
+- Evidence: Human Final Review `APPROVED` (nang, 2026-12-05) ở bốn artifact
+- Unresolved decision: none cho bốn artifact
+- Next trace/sync step: `/sdd-trace --feature=wine-run-exe --diff` (`.sdd/reviews/trace-wine-run-exe.md`)
+
+## Action Record — sync-wine-run-exe-9
+
+- Actor: Agent (Claude Code)
+- Approved scope and file boundary: Human yêu cầu `/sdd-sync` ngày 2026-12-05; sửa dòng registry `wine-run-exe`, bổ sung record này
+- Profile binding and exact commands: N/A (registry-only)
+- State-change category: none
+- Human checkpoint: N/A (không ghi shared contract)
+- Task execution grant: N/A (không phải task execution)
+- Host execution-claim evidence: UNVERIFIED
+- Actions and result: Cột Status ghi trạng thái đã duyệt
+- Validation route: `/git-validate --scope=commit`
+- Post-code review: N/A (docs-only)
+- Residual blocker: chưa task nào chạy được (`AGENTS.md`, `embed-wine`/T001, profile duyệt lại)
+- Sync-back decision: Chạy trace vì SPEC đổi
+
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 7)
+- Scope: registry sync cho `wine-run-exe` (lượt 1 đến 9)
 - Recommendation: Chấp nhận dòng registry mới.
 - Evidence: Header và review block của `wine-run-exe/CONTEXT.md`; không có `SPEC.md`.
 - Risks and assumptions: Dòng registry phải sync lại sau khi kiểm chứng Q12 hoặc khi có SPEC. Dòng `embed-wine` không đổi trong lượt này.
