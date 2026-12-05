@@ -49,8 +49,8 @@ Version header: `2.0.0` → `2.1.0` (minor: thêm path được phép, theo quy 
 
 ## Human Final Review
 
-- Status: PENDING
-- Decision:
-- Reviewer:
-- Reviewed at:
-- Follow-up:
+- Status: APPROVED
+- Decision: Peer review va duyet de xuat cap nhat AGENTS.md v2.1.0 (them 5 path Swift va dieu kien bao mat .gitignore chi duoc them dong, khong xoa/sua/vo hieu dong chan secret theo ban REVISE cua nang ngay 2026-12-04T23:12:33+07:00); khong noi quyen nao khac; peer review boi hyy04
+- Reviewer: hyy04
+- Reviewed at: 2026-12-05T11:00:07+07:00
+- Follow-up: Ap dung dung diff trong .sdd/reviews/agents-edit.md vao AGENTS.md (v2.0.0 -> v2.1.0)
