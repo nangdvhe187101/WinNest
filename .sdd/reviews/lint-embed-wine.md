@@ -94,14 +94,85 @@
 
 W-09 vẫn mở, hoãn tới PLAN theo quyết định Human.
 
+## Lượt 5 — SPEC v1.2.0 sau `/sdd-update --bump=minor` (2026-12-05)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.2.0 (DRAFT)
+- Kết quả: **PASS về EARS và metadata** (0 lỗi); 4 điểm cần Human quyết trước khi duyệt.
+- Metadata: SemVer `1.2.0`; `Status: DRAFT`; REQ-001 đến REQ-025 duy nhất, liên tục; AC-01 đến AC-39 liên tục; mọi REQ có ít nhất một AC; một khối Human Final Review `PENDING`.
+- Phạm vi kiểm tra: phần thay đổi và chỗ liên quan; mẫu mở đầu EARS và danh sách từ mơ hồ được rà bằng script trên toàn mục 3.
+
+### Chỗ chỉ là câu chữ, đã sửa
+
+| ID | Vị trí | Vấn đề | Đã sửa |
+| :--- | :--- | :--- | :--- |
+| F-01 | REQ-025, AC-38 | "ghi và hiện nội dung log nguyên văn" chỏi với việc mask secret ở mục 5 | Đổi thành không che hay sửa tên Wine; việc che secret giữ nguyên |
+| F-02 | REQ-025 | "khi cần nhắc tới Wine runtime" là điều kiện mơ hồ | Gắn vào các chỗ đã liệt kê trong cùng requirement |
+| F-03 | Changelog v1.1.0 | Còn ghi "DRAFT, chờ review" dù đã được duyệt | Ghi APPROVED & LOCKED kèm thời điểm |
+
+### Cần Human quyết định
+
+| ID | Vị trí | Vấn đề | Đề xuất |
+| :--- | :--- | :--- | :--- |
+| L5-01 | REQ-014 và REQ-025 | REQ-014 hiện tên thư viện thiếu. CONTEXT nêu Mono, Gecko, tên chính thức có chữ "Wine". Danh sách ghim hiện tại (bắt buộc rỗng, phụ `libcups`) chưa gây xung đột | REQ-025 thắng: tên hiển thị trong danh mục ghim không chứa "Wine"; thêm một câu vào REQ-025 |
+| L5-02 | REQ-014, REQ-025 | Trang hướng dẫn cài từ nguồn chính thức là trang ngoài, có thể nhắc tên Wine | Ghi Out of Scope: nội dung trang bên ngoài không thuộc REQ-025; chữ và nhãn liên kết trong WinNest vẫn thuộc |
+| L5-03 | REQ-017, AC-39 | Agent giữ "mô tả sự cố" bên cạnh câu D2a, và thêm AC-39 cho nhánh lỗi (ngoài AC-38 đã thống nhất) | Giữ cả hai |
+| L5-04 | Toàn file | `.sdd/constraints/global.md` giới hạn `SPEC.md` 300 dòng; bản v1.1.0 đã 377 dòng, bản này 411 dòng | Chấp nhận ngoại lệ cho lượt này, tách gọn bằng một lượt riêng chỉ sửa trình bày |
+
+### Cảnh báo còn mở từ trước
+
+Không có cảnh báo mới ngoài bảng trên. W-09 và W-13 đến W-16 đã được PLAN v1.0.0 xử lý.
+
+## Lượt 6 — SPEC v1.2.0 sau quyết định L5-01 đến L5-04 (2026-12-05)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.2.0 (DRAFT)
+- Kết quả: **PASS** (0 lỗi; không còn điểm chờ Human trước khi duyệt)
+- Metadata: SemVer `1.2.0`; `Status: DRAFT`; REQ-001 đến REQ-025 và AC-01 đến AC-39 liên tục; mọi REQ có AC; một khối Human Final Review `PENDING`; 413 dòng.
+
+| ID | Quyết định của Human (2026-12-05) | Xử lý |
+| :--- | :--- | :--- |
+| L5-01 | Đồng ý đề xuất | Thêm một câu vào REQ-025 |
+| L5-02 | Đồng ý đề xuất | Thêm một dòng vào Out of Scope |
+| L5-03 | Giữ cả "mô tả sự cố" và AC-39 | Không đổi SPEC |
+| L5-04 | Chấp nhận ngoại lệ độ dài lần này | Ghi việc tách gọn vào `.sdd/reviews/embed-wine-pending-changes.md` mục 9 |
+
+### Ghi cho PLAN
+
+- Câu mới của REQ-025 được AC-38 bao ở màn hình thư viện, nhưng danh mục ghim hiện tại chưa có thư viện nào tên chứa "Wine". Test cần dùng danh mục giả có thư viện như vậy.
+
+## Lượt 7 — SPEC v1.2.1 sau `/sdd-update --bump=patch` (2026-12-05)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.2.1 (DRAFT)
+- Kết quả: **PASS** (0 lỗi)
+- Metadata: SemVer `1.2.1`; `Status: DRAFT`; REQ-001 đến REQ-025, AC-01 đến AC-40, NFR-01 đến NFR-08 duy nhất và liên tục; mọi REQ có AC; một khối Human Final Review `PENDING`; 436 dòng.
+- Phạm vi kiểm tra: REQ-018, NFR-06, NFR-08, mục 5, Error Handling, AC-15, AC-19, AC-40, Giới hạn đã biết và chỗ liên quan tới log; mẫu mở đầu EARS và từ mơ hồ được rà bằng script.
+- EARS: REQ-018 có `WHEN`, nhánh `IF ... THEN` cho lỗi tạo file hoặc ghi phần đầu, và câu `WHILE ... IF ... THEN` cho dung lượng.
+
+| ID | Mức | Vấn đề | Disposition |
+| :--- | :--- | :--- | :--- |
+| F-04 | Câu chữ, đã sửa | Dòng NFR-07 bị tách khỏi bảng NFR bởi một dòng trống | Gộp vào bảng |
+| W-17 | Ghi nhận | AC-40 chỉ thử được qua phần theo dõi phiên của `wine-run-exe` | PLAN, TASKS đưa vào điều kiện hoàn tất `embed-wine` |
+| W-18 | Ghi nhận | `SPEC.md` dài hơn giới hạn 300 dòng; ngoại lệ L5-04 được chấp nhận cho v1.2.0 | Human xác nhận lại khi duyệt v1.2.1 |
+
+## Lượt 8 — SPEC v1.2.2 sau Q14 phương án B (2026-12-05)
+
+- Target: `.sdd/features/embed-wine/SPEC.md` v1.2.2 (DRAFT)
+- Kết quả: **PASS** (0 lỗi)
+- Metadata: SemVer `1.2.2`; `Status: DRAFT`; REQ-001 đến REQ-025, AC-01 đến AC-40, NFR-01 đến NFR-08 duy nhất và liên tục; mọi REQ có AC; một khối Human Final Review `PENDING`; 444 dòng.
+- Phạm vi kiểm tra: câu `WHILE` của REQ-018, NFR-08, dòng Error Handling, AC-40, Giới hạn đã biết; mẫu mở đầu EARS và từ mơ hồ rà bằng script.
+
+| ID | Mức | Vấn đề | Disposition |
+| :--- | :--- | :--- | :--- |
+| F-05 | Câu chữ, đã sửa | Changelog v1.2.1 còn ghi "DRAFT, chờ review" dù đã được duyệt | Ghi APPROVED & LOCKED kèm thời điểm |
+| W-18 | Ghi nhận | `SPEC.md` dài hơn giới hạn 300 dòng | Human xác nhận ngoại lệ khi duyệt v1.2.2 |
+
 ## AI Agent Recommendation
 - Status: PENDING HUMAN REVIEW
-- Scope: lint `.sdd/features/embed-wine/SPEC.md`: lượt 2 (v1.0.0), lượt 3 và lượt 4 (v1.1.0)
-- Recommendation: Lượt 4 đạt, không có lỗi và không có điểm chặn việc duyệt SPEC v1.1.0. W-10, W-11, W-12 đã xử lý theo quyết định Human. W-13 đến W-16 và W-09 để PLAN giải quyết.
-- Evidence: Đọc lại REQ-001 đến REQ-022, mục 4 đến 9 và Acceptance Criteria; đối chiếu 5 mẫu EARS và danh sách cụm từ mơ hồ của `/sdd-lint`.
-- Risks and assumptions: Lint do Agent phân tích, không có công cụ tự động. PLAN vẫn bị chặn đến khi V1, V4, V5 được kiểm chứng và Architecture Profile được duyệt.
-- Alternatives considered: Chốt danh sách tín hiệu giới hạn tần suất ngay. Không chọn vì chưa có dữ liệu thật từ GitHub Releases.
-- Required human decision: Chấp nhận kết quả lint và disposition của W-13 đến W-16.
+- Scope: lint `.sdd/features/embed-wine/SPEC.md`: lượt 2 (v1.0.0), lượt 3 và lượt 4 (v1.1.0), lượt 5 và 6 (v1.2.0), lượt 7 (v1.2.1), lượt 8 (v1.2.2)
+- Recommendation: Lượt 8 đạt; SPEC v1.2.2 sẵn sàng để Human review.
+- Evidence: Đọc diff v1.2.0; script kiểm đánh số REQ/AC, REQ thiếu AC, từ mở đầu mẫu EARS, từ mơ hồ; `wc -l`; `.sdd/constraints/global.md`.
+- Risks and assumptions: Phần phân tích ngữ nghĩa do Agent làm; script chỉ kiểm hình thức. REQ-025 chưa kiểm trên app thật.
+- Alternatives considered: Agent tự quyết L5-01, L5-02 trong SPEC; không chọn vì thay đổi phạm vi của REQ-025.
+- Required human decision: Chấp nhận kết quả lint.
 
 ## Human Final Review
 - Status: PENDING
