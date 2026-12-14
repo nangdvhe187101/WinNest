@@ -1,12 +1,12 @@
 # TASKS — pe-header-analysis
 
-# Version: 0.1.0
+# Version: 0.2.0
 # Status: APPROVED
-# Plan: `.sdd/features/pe-header-analysis/PLAN.md` v0.1.0 APPROVED (Bùi Ngọc Trường Giang, 2026-12-10T06:34:15+07:00)
+# Plan: `.sdd/features/pe-header-analysis/PLAN.md` v0.2.0 APPROVED (Bùi Ngọc Trường Giang, 2026-12-14T13:31:56+07:00)
 # Spec: `.sdd/features/pe-header-analysis/SPEC.md` v0.2.0 APPROVED & LOCKED
 # Depth: DETAILED · Risk posture: elevated
-# Phụ thuộc: `embed-wine` TASKS v1.1.0; `wine-run-exe` TASKS v1.1.1
-# Ngày tạo: 2026-12-10
+# Phụ thuộc: `embed-wine` TASKS v1.1.0; `wine-run-exe` TASKS v1.1.1; `pe-dll-imports` TASKS v0.1.0
+# Ngày tạo: 2026-12-10 · Cập nhật: 2026-12-14 (v0.2.0, D-1)
 
 ---
 
@@ -14,12 +14,12 @@
 
 - **Lệnh kiểm tra đã duyệt** (profile mục 3.1): `swift build`, `swift test`, `swift format lint --strict --recursive Sources Tests Package.swift`, gọi tắt là **"3 lệnh swift"**, chạy đủ và đúng thứ tự trên máy Mac có Swift 6.3 (máy dev của profile). Task chỉ có giao diện cũng chạy đủ 3 lệnh.
 - **`@ears` (`ENG-01`):** mọi business method trong `WinNestUsecase` mang `/// @ears .sdd/features/pe-header-analysis/SPEC.md#REQ-XXX`. Task thêm business method chạy `/sdd-trace --feature=pe-header-analysis --diff`.
-- **Phụ thuộc:** `embed-wine`/T0xx, `wine-run-exe`/T0xx là task của feature khác; T0xx không có tiền tố là task của feature này. Không dùng ngoại lệ khởi tạo `ENG-03`; mọi task chờ `embed-wine`/T001 và Human duyệt lại profile.
+- **Phụ thuộc:** `embed-wine`/T0xx, `wine-run-exe`/T0xx, `pe-dll-imports`/T0xx là task của feature khác; T0xx không có tiền tố là task của feature này. Không dùng ngoại lệ khởi tạo `ENG-03`; mọi task chờ `embed-wine`/T001 và Human duyệt lại profile.
 - **Ranh giới file:** code của feature nằm trong thư mục con `PEAnalysis/` của từng target; test trong `Tests/<Target>Tests/PEAnalysis/`. Source file tối đa 200 dòng, hàm tối đa 50 dòng (theo quy ước của `wine-run-exe`).
 - **File mẫu PE:** test tự sinh bằng mảng byte (`Tests/WinNestUsecaseTests/PEAnalysis/Fixtures/PESampleBuilder.swift`, tạo ở T002); không commit binary.
 - **Nhánh:** code chỉ trên `feature/pe-header-analysis` hoặc `fix/pe-header-analysis`.
 - **Người phụ trách:** Bùi Ngọc Trường Giang; `team` + `direct`.
-- **Shared contract:** chỉ T009 đổi `.sdd/shared_context.md` (thêm `analysis-history.json`, PLAN mục 7) qua `/sdd-sync`; owner Bùi Ngọc Trường Giang.
+- **Shared contract:** chỉ T009 đổi `.sdd/shared_context.md` (thêm `analysis-history.json`, PLAN mục 7) qua `/sdd-sync`; owner Bùi Ngọc Trường Giang. Feature này là consumer của `dll-import-list` và `byte-source-port` (Producer `pe-dll-imports`); không task nào ở đây sửa hai contract đó.
 - **Post-code review:** bắt buộc cho mọi task đổi `Sources/`, `Tests/`, trước `/git-validate`.
 - **Không thuộc phạm vi:** mọi mục ở SPEC mục 8 và Deferred work của Feature Lock; không sửa file của `embed-wine`, `wine-run-exe` (trừ composition root ở T011, sau D-5).
 
@@ -28,28 +28,29 @@
 1. `AGENTS.md` mục 2.1 đã cho phép `Sources/`, `Tests/`, `Package.swift` (`.sdd/reviews/agents-edit.md` được duyệt, có peer review).
 2. `embed-wine`/T001 xong; Architecture Profile được Human duyệt lại.
 3. `TASKS.md` này được duyệt.
-4. Riêng T011, T012: `wine-run-exe` đã sửa REQ-001 qua `/sdd-update` gồm ba điểm của PLAN Q4 (D-5) và được duyệt; `wine-run-exe`/T002, T004, T011 và `embed-wine`/T009a đã xong.
+4. Riêng T001: `pe-dll-imports`/T001 xong (`ByteSourcePort`, `PEImportInput`). Riêng T003: `pe-dll-imports`/T006 xong và contract `dll-import-list` FROZEN.
+5. Riêng T011, T012: `wine-run-exe` đã sửa REQ-001 qua `/sdd-update` gồm ba điểm của PLAN Q4 (D-5) và được duyệt; `wine-run-exe`/T002, T004, T011 và `embed-wine`/T009a đã xong.
 
 ## 3. Tasks
 
 ### T001 — Domain và port mới (PLAN W01)
 - Intent reference: SPEC mục 5 (Data Model); REQ-005 đến REQ-010, REQ-023, REQ-026, REQ-038 (kiểu dữ liệu).
-- Input and expected outcome: Khung SPM của `embed-wine` sẵn sàng → có kiểu `PEStructure` (S1–S5), `PEFacts` (F1–F6, mục DLL có trạng thái “chưa đủ dữ liệu” kèm lý do), `Assessment` (bốn mức tin cậy, khóa câu chữ), `CompatibilityRules` (R1–R3, evidence 11.21), `AnalysisSession` (trạng thái và chuyển trạng thái hợp lệ), `Application`, `AnalysisHistoryResult`, tài liệu History có `schemaVersion: 1`, `FileIdentity`; các port mới `ByteSourcePort`, `FileIdentityPort`, `SHA256AccumulatorPort`, `AnalysisHistoryStorePort`, `AnalysisLogPort`, `RuntimeVersionPort`, `RunHandoffPort`, `IDGeneratorPort` cùng bản giả để test. Test: chuyển trạng thái phiên không hợp lệ bị từ chối; mã hóa/giải mã JSON của tài liệu History giữ nguyên dữ liệu.
+- Input and expected outcome: Khung SPM của `embed-wine` sẵn sàng → có kiểu `PEStructure` (S1–S5), `PEFacts` (F1–F6, mục DLL có trạng thái “chưa đủ dữ liệu” kèm lý do), `Assessment` (bốn mức tin cậy, khóa câu chữ), `CompatibilityRules` (R1–R3, evidence 11.21), `AnalysisSession` (trạng thái và chuyển trạng thái hợp lệ), `Application`, `AnalysisHistoryResult`, tài liệu History có `schemaVersion: 1`, `FileIdentity`; các port mới `ByteSourceOpenerPort` (mở file, trả về `ByteSourcePort` của `pe-dll-imports`), `FileIdentityPort`, `SHA256AccumulatorPort`, `AnalysisHistoryStorePort`, `AnalysisLogPort`, `RuntimeVersionPort`, `RunHandoffPort`, `IDGeneratorPort` cùng bản giả để test. Test: chuyển trạng thái phiên không hợp lệ bị từ chối; mã hóa/giải mã JSON của tài liệu History giữ nguyên dữ liệu.
 - Layer and file boundary: `Sources/WinNestDomain/PEAnalysis/{PEStructure,PEFacts,Assessment,CompatibilityRules,AnalysisSession,AnalysisHistory,FileIdentity}.swift`, `Sources/WinNestUsecase/Ports/PEAnalysis/*.swift`, `Tests/WinNestDomainTests/PEAnalysis/**`, `Tests/WinNestUsecaseTests/PEAnalysis/Fakes/**`
-- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy `embed-wine`/T001, `embed-wine`/T003 (`ClockPort`) và profile duyệt lại.
+- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy `embed-wine`/T001, `embed-wine`/T003 (`ClockPort`), `pe-dll-imports`/T001 (`ByteSourcePort`) và profile duyệt lại.
 - Estimated effort: 3 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
 - Scope category: none.
 - Human checkpoint: N/A.
-- Shared contract and sync-back: none; `/sdd-trace --feature=pe-header-analysis --diff`.
+- Shared contract and sync-back: consumer `byte-source-port` (không sửa); `/sdd-trace --feature=pe-header-analysis --diff`.
 - High-risk review route: N/A.
 - Post-code review: required.
 - Execution readiness: sequential-handoff; direct; boundary trên.
 
 ### T002 — `PEHeaderParser`: S1–S5, F1–F3 (PLAN W02)
 - Intent reference: REQ-005, REQ-006, REQ-007 (F1–F3, Data Directory); NFR-04; PLAN mục 6.1.
-- Input and expected outcome: T001 xong → parser đọc vùng nhỏ qua `ByteSourcePort`, đánh giá S1–S5 theo thứ tự, mọi offset `UInt64` có kiểm tràn, đọc thiếu = ngoài file; trả F1–F3 và mảng Data Directory (chỉ số ≥ `NumberOfRvaAndSizes` → “không có”). `PESampleBuilder` sinh file PE32/PE32+ hợp lệ và từng biến thể hỏng. Test: AC-05 (mỗi kiểm tra một file hỏng, gồm `e_lfanew` gần `2^32`), phần S1–S5 và F1–F3 của AC-01; byte đã đọc không tăng theo kích thước file.
+- Input and expected outcome: T001 xong → parser đọc vùng nhỏ qua `ByteSourcePort` (của `pe-dll-imports`), đánh giá S1–S5 theo thứ tự, mọi offset `UInt64` có kiểm tràn, đọc thiếu = ngoài file; trả F1–F3 và mảng Data Directory (chỉ số ≥ `NumberOfRvaAndSizes` → “không có”); khi S1–S5 đạt, dựng `PEImportInput` của `pe-dll-imports` (PLAN mục 2.1). `PESampleBuilder` sinh file PE32/PE32+ hợp lệ và từng biến thể hỏng. Test: AC-05 (mỗi kiểm tra một file hỏng, gồm `e_lfanew` gần `2^32`), phần S1–S5 và F1–F3 của AC-01; byte đã đọc không tăng theo kích thước file; `PEImportInput` dựng đúng loại PE, Data Directory 1, 13 và section table.
 - Layer and file boundary: `Sources/WinNestUsecase/PEAnalysis/PEHeaderParser.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/PEHeaderParserTests.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/Fixtures/PESampleBuilder.swift`
 - Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T001.
 - Estimated effort: 4 giờ
@@ -62,18 +63,18 @@
 - Post-code review: required.
 - Execution readiness: parallel-owned với T004, T008 (không trùng file); direct.
 
-### T003 — `ImportReader`: F4–F6 và giới hạn đọc (PLAN W03)
-- Intent reference: REQ-007 (F4–F6), REQ-008, REQ-016, REQ-017; NFR-03, NFR-04.
-- Input and expected outcome: T002 xong → đọc Import (DD 1), Delay Import (DD 13), CLR (DD 14); ánh xạ RVA qua section table; giới hạn 4.096 descriptor, 65.536 hàm, tên DLL 256 byte (đọc tối đa 257 byte); lỗi vùng tùy chọn chỉ đánh dấu phần đó; Import và Delay Import đọc độc lập. Test: AC-07, AC-08, AC-09, AC-10, AC-37.
-- Layer and file boundary: `Sources/WinNestUsecase/PEAnalysis/ImportReader.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/ImportReaderTests.swift`, thêm biến thể vào `Tests/WinNestUsecaseTests/PEAnalysis/Fixtures/PESampleBuilder.swift`
-- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T002.
-- Estimated effort: 4 giờ
+### T003 — `ImportFactsReader`: F4, F5 qua `pe-dll-imports`, F6 (PLAN W03)
+- Intent reference: REQ-007 (F4–F6), REQ-008, REQ-016, REQ-017; NFR-03, NFR-04; PLAN mục 6.1 (D1-2, D1-3).
+- Input and expected outcome: T002 và `pe-dll-imports`/T006 xong → `ImportFactsReader` gọi `DLLImportListReader` với `PEImportInput` và `ByteSourcePort` của phiên; ghép entry `import` → F4, `delay-import` → F5 theo thứ tự; mỗi DLL lấy tên, số hàm, cờ ordinal (A-1); bỏ `forwarderChainNonZero`; mã lý do của B2 → “chưa đủ dữ liệu” kèm lý do (`vuot-gioi-han` → “vượt giới hạn đọc”); `da-huy` → báo hủy cho `AnalysisSessionUseCase`. F6 (CLR, DD 14) tự đọc, đổi RVA qua `RVAMapper`, đọc qua `BoundedReader` của `pe-dll-imports`; lỗi F6 không làm mất F4, F5 và ngược lại. Test với `DLLImportListReader` thật và mảng byte giả (dùng lại `PEImportSampleBuilder` của `pe-dll-imports` cho bảng import): AC-07, AC-08, AC-09, AC-10, AC-37.
+- Layer and file boundary: `Sources/WinNestUsecase/PEAnalysis/ImportFactsReader.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/ImportFactsReaderTests.swift`, thêm biến thể CLR vào `Tests/WinNestUsecaseTests/PEAnalysis/Fixtures/PESampleBuilder.swift`. Không sửa file của `pe-dll-imports`.
+- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T002, `pe-dll-imports`/T006 (contract `dll-import-list` FROZEN).
+- Estimated effort: 2 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Swift 6, SPM, Swift Testing; 3 lệnh swift.
 - Scope category: none.
 - Human checkpoint: N/A.
-- Shared contract and sync-back: none; `/sdd-trace --feature=pe-header-analysis --diff`.
-- High-risk review route: post-code review riêng cho parser (như T002).
+- Shared contract and sync-back: consumer `dll-import-list`, `byte-source-port` (không sửa); dùng `RVAMapper`, `BoundedReader` ngoài contract (PLAN mục 7); `/sdd-trace --feature=pe-header-analysis --diff`.
+- High-risk review route: post-code review riêng cho phần đọc F6 và phần ghép (như T002); phần đọc bảng import đã review ở `pe-dll-imports`.
 - Post-code review: required.
 - Execution readiness: sequential-handoff sau T002 (dùng chung `PESampleBuilder.swift`); direct.
 
@@ -94,7 +95,7 @@
 
 ### T005 — `AnalysisSessionUseCase`: phiên, SHA-256, tiến trình, hủy (PLAN W05)
 - Intent reference: REQ-001 đến REQ-004, REQ-021, REQ-022, REQ-023 (trạng thái hoàn tất), REQ-028; NFR-01, NFR-02; PLAN mục 6.2.
-- Input and expected outcome: T002, T003, T004 xong → phiên tạo Result ID và Application ID dự kiến qua `IDGeneratorPort`, mở file một lần, parse, đánh giá, hash khối 1 MiB qua cùng handle, kiểm hủy trước mỗi khối, phát tiến trình khi `ClockPort` báo ≥ 0,5 giây; quyết định Đã phân tích / PE không hợp lệ / Không phân tích được; phiên mới hủy phiên cũ; không ảnh hưởng phiên chạy. Test với port giả: AC-06, AC-14, AC-15, AC-38, AC-42, AC-48; không tạo tiến trình con, không gọi mạng (phần AC-01, AC-33).
+- Input and expected outcome: T002, T003, T004 xong → phiên tạo Result ID và Application ID dự kiến qua `IDGeneratorPort`, mở file một lần qua `ByteSourceOpenerPort`, parse, đánh giá, hash khối 1 MiB qua cùng handle, kiểm hủy trước mỗi khối, phát tiến trình khi `ClockPort` báo ≥ 0,5 giây; quyết định Đã phân tích / PE không hợp lệ / Không phân tích được; phiên mới hủy phiên cũ; `ImportFactsReader` báo `da-huy` → xử lý như hủy; không ảnh hưởng phiên chạy. Test với port giả: AC-06, AC-14, AC-15, AC-38, AC-42, AC-48; không tạo tiến trình con, không gọi mạng (phần AC-01, AC-33).
 - Layer and file boundary: `Sources/WinNestUsecase/PEAnalysis/AnalysisSessionUseCase.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/AnalysisSessionUseCaseTests.swift`
 - Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T002, T003, T004.
 - Estimated effort: 4 giờ
@@ -124,7 +125,7 @@
 
 ### T007 — `TryRunUseCase`: Execution Preconditions và kiểm tra toàn vẹn (PLAN W07)
 - Intent reference: REQ-036 đến REQ-039; C-4; O-1; PLAN mục 6.4.
-- Input and expected outcome: T005, T006 xong → bảng EP-1 đến EP-5; “Thử chạy” hỏi `RunHandoffPort` thông báo truy cập file đã xác nhận chưa, chưa thì hiện trước bước 1 (“Hủy” → dừng, giữ result); bốn bước định danh và hash qua handle; bước 4 sát lời gọi `start`, không có tương tác giao diện ở giữa; lệch → không gọi `start`, yêu cầu phân tích lại. Test với port giả: AC-03, AC-11 (phần EP), AC-27, AC-28, AC-29, AC-34, AC-35 (câu chữ), AC-46.
+- Input and expected outcome: T005, T006 xong → bảng EP-1 đến EP-5; “Thử chạy” hỏi `RunHandoffPort` thông báo truy cập file đã xác nhận chưa, chưa thì hiện trước bước 1 (“Hủy” → dừng, giữ result); bốn bước định danh và hash qua handle (mở lại qua `ByteSourceOpenerPort`); bước 4 sát lời gọi `start`, không có tương tác giao diện ở giữa; lệch → không gọi `start`, yêu cầu phân tích lại. Test với port giả: AC-03, AC-11 (phần EP), AC-27, AC-28, AC-29, AC-34, AC-35 (câu chữ), AC-46.
 - Layer and file boundary: `Sources/WinNestUsecase/PEAnalysis/TryRunUseCase.swift`, `Tests/WinNestUsecaseTests/PEAnalysis/TryRunUseCaseTests.swift`
 - Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T005, T006.
 - Estimated effort: 3 giờ
@@ -139,9 +140,9 @@
 
 ### T008 — Adapter đọc file, định danh, SHA-256 (PLAN W08)
 - Intent reference: REQ-004, REQ-021, REQ-038; NFR-04; Q7.
-- Input and expected outcome: T001 xong → `FileHandleByteSource` (mở chỉ đọc, theo symlink, đọc theo offset, `fstat` của handle); `PathFileIdentity` (`stat` theo đường dẫn); `CryptoKitSHA256Accumulator` (`SHA256` gia tăng). Test adapter trong thư mục tạm: symlink và alias thật (AC-16), file đổi tên cùng nội dung có inode khác (nền cho AC-34), hash khớp giá trị tính một lần trên cùng dữ liệu.
+- Input and expected outcome: T001 xong → `FileHandleByteSource` triển khai `ByteSourceOpenerPort` (mở chỉ đọc, theo symlink, `fstat` của handle) và `ByteSourcePort` của `pe-dll-imports` (đọc theo offset, trả số byte đọc được thật); `PathFileIdentity` (`stat` theo đường dẫn); `CryptoKitSHA256Accumulator` (`SHA256` gia tăng). Test adapter trong thư mục tạm: symlink và alias thật (AC-16), file đổi tên cùng nội dung có inode khác (nền cho AC-34), hash khớp giá trị tính một lần trên cùng dữ liệu.
 - Layer and file boundary: `Sources/WinNestInfrastructure/PEAnalysis/{FileHandleByteSource,PathFileIdentity,CryptoKitSHA256Accumulator}.swift`, `Tests/WinNestInfrastructureTests/PEAnalysis/{FileAccessTests,SHA256AccumulatorTests}.swift`
-- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T001.
+- Owner and dependencies: Bùi Ngọc Trường Giang; blockedBy T001 (gián tiếp `pe-dll-imports`/T001).
 - Estimated effort: 3 giờ
 - Sizing signal: within-guideline
 - Profile binding and exact verification command: Foundation, Darwin (`fstat`, `stat`; PLAN Q7), CryptoKit (profile mục 3); 3 lệnh swift.
@@ -215,9 +216,9 @@
 ## 4. Thứ tự và phụ thuộc
 
 ```text
-embed-wine/T001 (+ profile duyệt lại)
+embed-wine/T001 (+ profile duyệt lại), pe-dll-imports/T001
   └─ T001
-       ├─ T002 ─ T003 ┐
+       ├─ T002 ─ T003 ┐   (T003 cần thêm pe-dll-imports/T006)
        ├─ T004 ───────┼─ T005 ─ T006 ─┬─ T007 ─┐
        └─ T008        │               └─ T009  ├─ T010 ─ T011 (cần D-5) ─ T012
                       │                         │
@@ -225,7 +226,8 @@ embed-wine/T001 (+ profile duyệt lại)
 
 - Song song được: T002, T004, T008 sau T001 (không trùng file).
 - T001–T010 không cần D-5. T011, T012 bị chặn tới khi `wine-run-exe` sửa REQ-001.
-- Tổng ước tính 43 giờ.
+- T001 cần `pe-dll-imports`/T001; T003 cần `pe-dll-imports`/T006.
+- Tổng ước tính 41 giờ (T003 giảm từ 4 xuống 2 giờ).
 
 ## 5. Độ phủ AC
 
@@ -260,33 +262,34 @@ embed-wine/T001 (+ profile duyệt lại)
 - D-5 chưa xong thì T011, T012 không làm được; feature chưa dùng được với người dùng dù T001–T010 xong.
 - Chạy 3 lệnh swift cần máy Mac có Swift 6.3. Theo `wine-run-exe` TASKS, hiện chỉ nang có Mac; nếu Bùi Ngọc Trường Giang không có Mac thì mọi lần kiểm phải đi qua máy của nang.
 - Parser xử lý file không tin cậy: T002, T003 cần post-code review kỹ.
+- T001, T003 chờ `pe-dll-imports` (T001, T006); nếu B2 chưa code thì feature này cũng không đi qua được T003. Cả hai feature cùng owner, nhưng hiện cả hai chỉ làm tài liệu.
 - `embed-wine`/T001 còn chờ `AGENTS.md` và XcodeGen; mọi task của feature này chờ theo.
 
 ---
 
 ## Change Impact Record
 
-- Changed intent, requirement, architecture, or task assumption: Tạo TASKS lần đầu từ PLAN v0.1.0 APPROVED. W01–W12 thành T001–T012, giữ nguyên ranh giới và ước tính.
+- Changed intent, requirement, architecture, or task assumption: v0.2.0 theo PLAN v0.2.0 (D-1, D1-5): T001 thay `ByteSourcePort` bằng `ByteSourceOpenerPort`, chờ `pe-dll-imports`/T001; T002 dựng `PEImportInput`; T003 thành `ImportFactsReader` (F4, F5 qua `DLLImportListReader`, F6 qua `RVAMapper`), chờ `pe-dll-imports`/T006, 2 giờ; T005, T007 mở file qua `ByteSourceOpenerPort`; T008 triển khai cả hai port. Tổng 41 giờ. Không đổi AC: vẫn phủ 48/48.
 - Feature Lock boundary affected: no change.
-- Material state-change classification: persistence (T006, T009), external side effect (T011, T012).
-- Downstream artifacts invalidated: Không có (chưa có code, test).
-- Required trace, test, and sync actions: `/sdd-trace --feature=pe-header-analysis --diff` theo từng task; `/sdd-sync` ở T009, T011; cập nhật `.sdd/README.md`.
-- Review follow-up: Human review TASKS v0.1.0.
+- Material state-change classification: shared/public contract (consumer `dll-import-list`, `byte-source-port`); các mục khác không đổi (persistence T006, T009; external side effect T011, T012).
+- Downstream artifacts invalidated: `.sdd/reviews/audit-pe-header-analysis.md`, `trace-pe-header-analysis.md` lập trên v0.1.0 (lập lại trước khi code). Chưa có code, test.
+- Required trace, test, and sync actions: `/sdd-sync --feature=pe-dll-imports` đổi Compatibility của `byte-source-port` sau khi TASKS này được duyệt; `/sdd-trace --feature=pe-header-analysis --diff` khi có code; cập nhật `.sdd/README.md`.
+- Review follow-up: Human review TASKS v0.2.0.
 
 ## AI Agent Recommendation
 
 - Status: PENDING HUMAN REVIEW
-- Scope: `.sdd/features/pe-header-analysis/TASKS.md` v0.1.0 DRAFT — 12 task, 43 giờ, phủ 48/48 AC.
-- Recommendation: Duyệt TASKS bằng `/sdd-review --feature=pe-header-analysis --artifact=tasks --status=APPROVED --decision="..." --reviewer="..." --follow-up="..."`. Follow-up đề xuất: chờ `embed-wine`/T001 và profile duyệt lại, rồi `/add-execute --feature=pe-header-analysis --task=T001`. Cùng lúc xác nhận ai chạy 3 lệnh swift (máy Mac nào).
-- Evidence: PLAN v0.1.0 APPROVED (mục 3, 8, 9, Q1–Q7); SPEC v0.2.0 APPROVED & LOCKED; profile mục 3, 3.1; `embed-wine` TASKS v1.1.0 (T001, T003, T009a, T012, T015); `wine-run-exe` TASKS v1.1.1 (T002, T004, T011; quy ước file và người chạy lệnh).
-- Risks and assumptions: Như mục 6. Giả thiết test chạy trên máy Mac có Swift 6.3; người phụ trách mọi task là Bùi Ngọc Trường Giang.
-- Alternatives considered: Gộp T002 và T003 (quá 4 giờ, khó review parser); gộp T008 và T009 (khác checkpoint: T009 ghi dữ liệu và đổi shared context); để T011 làm luôn phần thử tay (trộn source change với side effect chạy chương trình thật).
-- Required human decision: `APPROVED`, `REVISE` hoặc `REJECTED` TASKS v0.1.0; xác nhận máy Mac chạy lệnh.
+- Scope: `.sdd/features/pe-header-analysis/TASKS.md` v0.2.0 DRAFT — áp D-1 vào T001, T002, T003, T005, T007, T008; 12 task, 41 giờ, phủ 48/48 AC.
+- Recommendation: Duyệt TASKS v0.2.0 bằng `/sdd-review --feature=pe-header-analysis --artifact=tasks --status=APPROVED --decision="..." --reviewer="..." --follow-up="/sdd-sync --feature=pe-dll-imports"`. Giữ quyết định cũ: chỉ làm tài liệu, chưa code.
+- Evidence: PLAN v0.2.0 APPROVED (2026-12-14T13:31:56+07:00); `pe-dll-imports` TASKS v0.1.0 APPROVED (T001, T002, T006); `.sdd/shared_context.md` record `dll-import-list`, `byte-source-port`.
+- Risks and assumptions: Như mục 6 (dòng mới về phụ thuộc B2). T003 test dùng lại `PEImportSampleBuilder` của B2 (cùng test target).
+- Alternatives considered: Giữ T003 4 giờ tự đọc bảng import (trái PLAN v0.2.0); gộp T003 vào T002 (khác phụ thuộc: T003 chờ B2/T006).
+- Required human decision: `APPROVED`, `REVISE` hoặc `REJECTED` TASKS v0.2.0.
 
 ## Human Final Review
 
 - Status: APPROVED
-- Decision: Duyệt TASKS v0.1.0: 12 task, 43 giờ, phủ 48/48 AC; chưa bắt đầu code, giai đoạn hiện tại chỉ làm tài liệu
+- Decision: Duyệt TASKS v0.2.0 (D-1): 12 task, 41 giờ, phủ 48/48 AC; T001 chờ pe-dll-imports/T001, T003 chờ pe-dll-imports/T006; vẫn chỉ làm tài liệu, chưa code
 - Reviewer: Bùi Ngọc Trường Giang
-- Reviewed at: 2026-12-10T06:39:19+07:00
-- Follow-up: Chưa code. Chỉ chạy /add-execute --feature=pe-header-analysis --task=T001 khi Human cho phép bắt đầu code, embed-wine/T001 đã xong và Architecture Profile được duyệt lại
+- Reviewed at: 2026-12-14T13:33:56+07:00
+- Follow-up: /sdd-sync --feature=pe-dll-imports (Compatibility byte-source-port); chưa code, chỉ chạy /add-execute khi Human cho phép code
