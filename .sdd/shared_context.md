@@ -1,7 +1,7 @@
 # Ngữ cảnh ownership, execution và API contract
 
 # Version: 2.0.0
-# Last-Updated: 2026-09-16
+# Last-Updated: 2026-12-14
 # Lead Agent: Orchestrator (@main-agent)
 # Project Ownership: team
 # Agent Execution: direct
@@ -72,4 +72,28 @@ Dùng một record cho từng contract đã fixed. Giữ placeholder khi chưa c
 - Unresolved decision: <none or decision owner>
 ```
 
-*(Chưa có shared contract cố định. `/sdd-tasks` hoặc `/sdd-sync` chỉ thêm record sau khi approved feature evidence xác định contract.)*
+### Contract: dll-import-list
+- Version: 0.1.0
+- Status: DRAFT
+- Producer: `pe-dll-imports` (B2), `DLLImportListReader.read(input:source:)`
+- Consumers: `pe-header-analysis` (B1, F4 và F5; PLAN v0.2.0, TASKS v0.2.0 T003 `ImportFactsReader`); `package-creator` (D4) chỉ khi chủ D4 đồng ý (D-2, chưa quyết)
+- Owner: Bùi Ngọc Trường Giang (chủ `pe-dll-imports`)
+- Shape and semantics: Đầu vào `PEImportInput`: loại PE32/PE32+, `NumberOfRvaAndSizes`, Data Directory 1 (Import) và 13 (Delay Import), danh sách section (4 trường), kích thước file; bên gọi phải đã kiểm cấu trúc cốt lõi S1–S5. Đầu ra `DLLImportList`: `importStatus`, `delayImportStatus` (`co` | `khong-co` | `chua-du-du-lieu` + lý do), `entries` theo thứ tự đọc, không gộp DLL trùng tên; hoặc `da-huy`. Mỗi entry: `source` (`import` | `delay-import`), `order`, `name` (hoặc `chua-du-du-lieu` + lý do), `functionCount` + `functionCountStatus` (`day-du` | `chua-du-du-lieu` + lý do), `hasOrdinalImport`, `forwarderChainNonZero` (chỉ `import`). Lý do: `khong-anh-xa`, `ngoai-du-lieu`, `tran-so`, `ten-khong-hop-le`, `dinh-dang-cu`, `vuot-gioi-han`. Chi tiết: SPEC `pe-dll-imports` v0.1.0 mục 5.
+- Compatibility: compatible với `pe-header-analysis` SPEC v0.2.0 (F4 = entry `import`, F5 = entry `delay-import`)
+- Linked requirements/tasks: `pe-dll-imports` REQ-001–REQ-021, NFR-01–NFR-06; T001 (tạo kiểu), T006 (chuyển FROZEN)
+- Review and execution evidence: SPEC v0.1.0 APPROVED & LOCKED (2026-12-14T00:56:17+07:00); PLAN v0.1.0 APPROVED, Q3 (2026-12-14T00:59:36+07:00); TASKS v0.1.0 APPROVED (2026-12-14T03:25:26+07:00); Action Record `.sdd/reviews/sync-pe-dll-imports.md` (sync-pe-dll-imports-1). Chưa có code.
+- Last sync: 2026-12-14, ghi record DRAFT theo PLAN Q3; cập nhật consumer sau D-1 (sync-pe-dll-imports-2)
+- Unresolved decision: D-2 (chủ D4 hyy04 quyết có dùng B2). D-1 đã xong (B1 PLAN v0.2.0, TASKS v0.2.0 APPROVED 2026-12-14)
+
+### Contract: byte-source-port
+- Version: 0.1.0
+- Status: DRAFT
+- Producer: `pe-dll-imports` (B2), `Sources/WinNestUsecase/Ports/ByteSourcePort.swift` (PLAN Q1)
+- Consumers: `pe-header-analysis` (B1 PLAN v0.2.0, TASKS v0.2.0: T002, T003, T005, T007 đọc qua port; T008 `FileHandleByteSource` triển khai port; việc mở file thuộc `ByteSourceOpenerPort` của B1)
+- Owner: Bùi Ngọc Trường Giang (chủ `pe-dll-imports`)
+- Shape and semantics: Port đọc byte: đọc tối đa `count` byte tại vị trí `offset` trong file đang mở; trả về các byte đọc được thật (có thể ít hơn `count` khi gần cuối file). Bên gọi kiểm yêu cầu hủy trước mỗi lần gọi. Không gắn công nghệ đọc file.
+- Compatibility: compatible (B1 PLAN v0.2.0 bỏ định nghĩa riêng, dùng port của B2)
+- Linked requirements/tasks: `pe-dll-imports` REQ-001, REQ-020, REQ-021; T001
+- Review and execution evidence: PLAN v0.1.0 APPROVED, Q1 và Q3 (2026-12-14T00:59:36+07:00); TASKS v0.1.0 APPROVED (2026-12-14T03:25:26+07:00); Action Record `.sdd/reviews/sync-pe-dll-imports.md` (sync-pe-dll-imports-1). Chưa có code.
+- Last sync: 2026-12-14, ghi record DRAFT theo PLAN Q3; cập nhật consumer sau D-1 (sync-pe-dll-imports-2)
+- Unresolved decision: none
